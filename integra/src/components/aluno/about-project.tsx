@@ -1,7 +1,5 @@
 import React from "react";
 import ContentLayout from "../content/content";
-import Image from "next/image";
-import Logo from "@/assets/AboutProjectAluno.png";
 import { Button } from "../ui/button";
 
 interface SobreProjetoProps {
@@ -10,17 +8,10 @@ interface SobreProjetoProps {
 
 const SobreProjeto: React.FC<SobreProjetoProps> = ({ setActiveTab }) => {
   return (
-    <div className="flex gap-16 p-8 items-start">
-      <Image
-        src={Logo}
-        alt="Logo Universidade Integra"
-        width={250}
-        height={250}
-        className="object-contain"
-      />
+    <div className="flex p-8 items-center justify-center ">
       <ContentLayout>
         <div className="p-4 w-[660px]">
-          <h1 className="text-2xl font-bold mb-6">
+          <h1 className="text-2xl font-bold mb-6 text-[#00008b]">
             O seu caminho para o mercado de trabalho começa aqui!
           </h1>
           <p className="text-md">
@@ -32,7 +23,10 @@ const SobreProjeto: React.FC<SobreProjetoProps> = ({ setActiveTab }) => {
             oportunidades de sua carreira.
           </p>
           <div className="flex justify-center mt-6">
-            <Button onClick={() => setActiveTab("areas")}>
+            <Button
+              onClick={() => setActiveTab("areas")}
+              className="bg-[#00008b] text-white hover:bg-blue-800"
+            >
               Venha participar desse projeto você também!
             </Button>
           </div>

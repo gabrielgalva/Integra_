@@ -3,7 +3,9 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleUser, GraduationCap } from "lucide-react";
+import { CircleUser } from "lucide-react";
+import Image from "next/image";
+import Logo from "@/assets/LogoI.png";
 
 interface LinkItem {
   href: string;
@@ -19,9 +21,15 @@ const Header: React.FC<HeaderProps> = ({ links = [], showAvatar = false }) => {
   const pathname = usePathname();
 
   return (
-    <header className="flex justify-between items-center h-16 px-6 bg-black">
+    <header className="flex justify-between items-center h-16 px-6 bg-[#00008b]">
       <div className="flex items-center">
-        <GraduationCap color="#fff" size={28} />
+        <Image
+          src={Logo}
+          alt="Logo Universidade Integra"
+          width={180}
+          height={100}
+          className="object-contain"
+        />
       </div>
 
       <div className="flex items-center gap-8">
@@ -29,7 +37,7 @@ const Header: React.FC<HeaderProps> = ({ links = [], showAvatar = false }) => {
           {links.map((link, index) => (
             <Link key={index} href={link.href}>
               <span
-                className={`cursor-pointer text-white pb-1 transition-all duration-200 ${
+                className={`cursor-pointer text-xl text-white pb-1 transition-all duration-200 ${
                   pathname.toLowerCase() === link.href.toLowerCase()
                     ? "border-b-2 border-white"
                     : "hover:border-b-2 hover:border-gray-300"

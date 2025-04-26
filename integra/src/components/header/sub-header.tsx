@@ -14,12 +14,12 @@ const SubHeader: React.FC<SubHeaderProps> = ({
   tabs,
 }) => {
   return (
-    <div className="bg-black px-6 h-12 flex justify-end items-center gap-6 mt-6">
+    <div className="bg-[#00008b] px-6 h-12 flex justify-end items-center gap-6 mt-6">
       {tabs.map((tab) => (
         <button
           key={tab.key}
           onClick={() => setActiveTab(tab.key)}
-          className={`text-white pb-1 transition-all duration-200 ${
+          className={`text-white text-sm pb-1 transition-all duration-200 ${
             activeTab === tab.key
               ? "border-b-2 border-white"
               : "hover:border-b-2 hover:border-gray-300"

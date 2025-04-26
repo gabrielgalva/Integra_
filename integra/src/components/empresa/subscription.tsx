@@ -49,7 +49,9 @@ const Subscription = () => {
 
   return (
     <div className="max-w-4xl mx-auto mt-10 bg-white rounded-xl shadow-lg p-8">
-      <h2 className="text-2xl font-bold mb-2">Cadastre sua empresa</h2>
+      <h2 className="text-2xl font-bold mb-2 text-[#00008b]">
+        Cadastre sua empresa
+      </h2>
       <p className="text-gray-600 mb-6">
         Preencha todos os campos e cadastre sua empresa.
       </p>
@@ -161,7 +163,12 @@ const Subscription = () => {
           </div>
 
           <div className="flex justify-center">
-            <Button type="submit">Cadastre sua empresa</Button>
+            <Button
+              type="submit"
+              className="bg-[#00008b] text-white hover:bg-blue-800 w-100"
+            >
+              Cadastre sua empresa
+            </Button>
           </div>
         </form>
       </Form>

@@ -3,8 +3,8 @@ import Header from "../header/header";
 
 const HeaderHome = () => {
   const links = [
-    { href: "/", label: "Home" },
-    { href: "/Project", label: "Project" },
+    { href: "/", label: "Inicio" },
+    { href: "/Project", label: "Projeto" },
   ];
 
   return (

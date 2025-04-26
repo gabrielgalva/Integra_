@@ -16,7 +16,7 @@ const Content = () => {
     <div className="flex justify-center items-center h-screen">
       <ContentLayout>
         <div className="p-4 w-[720px] h-[500px]">
-          <h1 className="text-2xl font-bold mb-6">
+          <h1 className="text-2xl font-bold mb-6 text-[#00008b]">
             Conectando talentos ao futuro profissional
           </h1>
 
@@ -54,7 +54,10 @@ const Content = () => {
           </p>
 
           <div className="flex justify-center mt-6">
-            <Button onClick={handleNavigate}>
+            <Button
+              onClick={handleNavigate}
+              className="bg-[#00008b] text-white hover:bg-blue-800"
+            >
               Venha participar desse projeto você também!
             </Button>
           </div>

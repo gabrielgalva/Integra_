@@ -16,17 +16,20 @@ const SobreProjeto: React.FC<SobreProjetoProps> = ({ setActiveTab }) => {
         <Image
           src={Logo}
           alt="Logo Integra"
-          width={400}
-          height={400}
+          width={600}
+          height={600}
           className="object-contain mt-6"
         />
         <ContentLayout>
           <div className="flex w-full">
-            <div className="w-1/3 pr-6 p-4 flex flex-col h-[220px] justify-start">
+            <div className="w-1/3 pr-6 p-4 flex flex-col h-[240px] mt-4 justify-start">
               <h1 className="text-2xl font-bold mb-6">
                 Encontre os talentos que farão a diferença na sua empresa
               </h1>
-              <Button onClick={() => setActiveTab("inscrição")}>
+              <Button
+                onClick={() => setActiveTab("inscrição")}
+                className="bg-[#00008b] text-white hover:bg-blue-800"
+              >
                 Cadastre sua empresa já!
               </Button>
             </div>

@@ -40,7 +40,7 @@ const Login = () => {
 
   return (
     <div className="max-w-md mx-auto mt-20 bg-white shadow-lg rounded-xl p-8">
-      <h2 className="text-2xl font-semibold mb-6 ">Login</h2>
+      <h2 className="text-2xl font-semibold mb-6 text-[#00008b]">Login</h2>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
@@ -70,7 +70,10 @@ const Login = () => {
             )}
           />
           <div className="flex justify-center">
-            <Button type="submit" className="w-[300px] font-semibold">
+            <Button
+              type="submit"
+              className="w-[300px] font-semibold bg-[#00008b] text-white hover:bg-blue-800"
+            >
               Entrar
             </Button>
           </div>

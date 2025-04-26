@@ -1,14 +1,13 @@
 import React from "react";
 import ContentLayout from "../content/content";
 
-
 const Benefits = () => {
   return (
     <div className=" flex p-10 gap-40">
       <ContentLayout>
-        <div className=" p-4 flex mt-10 gap-6 w-[720px] h-[240px]">
-          <h1 className="text-2xl p-2  mt-6 font-bold ">
-            Benefícios para sua empresa:
+        <div className=" p-4 flex mt-10 gap-6 w-[920px] h-[240px]">
+          <h1 className="text-3xl p-2  mt-6 font-bold ">
+            Benefícios <br /> para sua empresa:
           </h1>
           <p className="text-md">
             <strong>Banco de talentos</strong> – Acesse um grupo de jovens
