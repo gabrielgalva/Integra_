@@ -70,7 +70,7 @@ const Register: React.FC<RegisterProps> = ({ redirectPath }) => {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="empresa@exemplo.com" {...field} />
+                      <Input placeholder="m@exemplo.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

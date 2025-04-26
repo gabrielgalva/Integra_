@@ -52,7 +52,7 @@ const Login: React.FC<LoginProps> = ({ redirectPath }) => {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input placeholder="seuemail@exemplo.com" {...field} />
+                  <Input placeholder="m@exemplo.com" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

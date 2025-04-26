@@ -22,7 +22,7 @@ export default function Projeto() {
 
   return (
     <div>
-      <Header links={links} />
+      <Header links={links} showAvatar={true} />
       <SubHeader
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -32,7 +32,10 @@ export default function Projeto() {
       <div className="p-10">
         {activeTab === "sobre" && <Sobre setActiveTab={setActiveTab} />}
         {activeTab === "inscrição" && (
-          <Inscricao redirectPath={""} setActiveTab={setActiveTab} />
+          <Inscricao
+            redirectPath={"/Backend/Nextgen"}
+            setActiveTab={setActiveTab}
+          />
         )}
       </div>
     </div>

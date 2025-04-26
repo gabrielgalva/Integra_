@@ -24,7 +24,7 @@ export default function Sidebar() {
           Somos uma empresa inovadora que atua no mercado nacional oferecendo
           soluções de alta qualidade e foco total na experiência do cliente.
         </p>
-        <Link href="/candidatura">
+        <Link href="/Backend/Vagas/Candidate">
           <Button className="bg-white text-[#00008b] hover:bg-blue-200 w-40 rounded-none flex items-center justify-center gap-2">
             Candidate-se
             <ArrowRight size={18} className="text-[#00008b] mb-0.9" />

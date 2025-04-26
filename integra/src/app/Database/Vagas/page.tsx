@@ -9,7 +9,7 @@ export default function Vagas() {
   ];
   return (
     <div>
-      <Header links={links} />
+      <Header links={links} showAvatar={true} />
       <div className="flex flex-col items-center justify-center h-screen">
         <VagasDB />
       </div>

@@ -76,6 +76,7 @@ const CompanyPage = () => {
 
   const onSubmit = (data: SubscriptionData) => {
     console.log("Nova vaga criada:", data);
+    setActiveTab("visualizar");
   };
 
   return (
@@ -180,7 +181,7 @@ const CompanyPage = () => {
                     <FormItem>
                       <FormLabel>Área</FormLabel>
                       <FormControl>
-                        <Input placeholder="Área da vaga" {...field} />
+                        <Input placeholder="Tecnologia" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
