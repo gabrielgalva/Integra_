@@ -1,32 +1,33 @@
 import React from "react";
 import ContentLayout from "../content/content";
 import Image from "next/image";
-import Logo from "@/assets/LogoU.png";
+import Logo from "@/assets/Brasao.png";
 
 const Content = () => {
   return (
-    <div className="  flex p-24 gap-40">
+    <div className="  flex p-28 gap-40">
       <Image
         src={Logo}
         alt="Logo Universidade Integra"
-        width={250}
-        height={250}
+        width={400}
         className="object-contain"
       />
       <ContentLayout>
-        <div className=" p-4 w-[660px] h-[200px]">
-          <h1 className="text-2xl  font-bold mb-6 text-[#00008b]">
+        <div className=" p-4 w-[660px] h-[400px]">
+          <h1 className="text-4xl mt-4 font-bold mb-10 text-[#00008b]">
             Bem-vindo à Integre
           </h1>
-          <p className="text-md">
-            A Integre transforma vidas por meio da educação e inovação,
-            oferecendo ensino de qualidade para preparar os alunos para o
-            mercado de trabalho. Com uma estrutura moderna e um corpo docente
-            qualificado, proporcionamos um ambiente inclusivo e inspirador,
-            unindo teoria e prática para formar profissionais preparados para os
-            desafios do futuro.
+          <p className="text-lg">
+            A Integre é um projeto fornecido pela Uninassau que transforma vidas
+            por meio da educação e inovação. Nosso objetivo é oferecer ensino de
+            qualidade, unindo teoria e prática para preparar os alunos para os
+            desafios do mercado de trabalho. Com uma estrutura moderna e um
+            corpo docente qualificado, proporcionamos um ambiente inclusivo e
+            inspirador, que valoriza o desenvolvimento acadêmico, profissional e
+            humano. Acreditamos que a educação é a base para construir um futuro
+            melhor, e por isso, formamos profissionais prontos para liderar com
+            ética, conhecimento e propósito.
           </p>
-          <p></p>
         </div>
       </ContentLayout>
     </div>

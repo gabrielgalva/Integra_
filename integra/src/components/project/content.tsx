@@ -10,7 +10,7 @@ const Content = () => {
   const router = useRouter();
 
   const handleNavigate = () => {
-    router.push("/Aluno");
+    router.push("/Login");
   };
   return (
     <div className="flex justify-center items-center h-screen">
@@ -21,11 +21,11 @@ const Content = () => {
           </h1>
 
           <p className="mb-4">
-            A Universidade Integra tem o compromisso de preparar jovens para o
-            mercado de trabalho e conectar empresas a profissionais
-            diversificados. Nosso projeto tem um propósito claro: facilitar o
-            ingresso dos alunos no mundo profissional e ajudar empresas a
-            encontrar os talentos certos para suas equipes.
+            A Uninassau com seu projeto Integre tem o compromisso de preparar
+            jovens para o mercado de trabalho e conectar empresas a
+            profissionais diversificados. Nosso projeto tem um propósito claro:
+            facilitar o ingresso dos alunos no mundo profissional e ajudar
+            empresas a encontrar os talentos certos para suas equipes.
           </p>
 
           <div className="flex items-start gap-2 mb-2">

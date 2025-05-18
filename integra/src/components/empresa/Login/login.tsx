@@ -1,21 +1,12 @@
 "use client";
-
 import React from "react";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { useLoginCompany } from "@/services/hooks/useLoginCompany";
 
 const loginSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),
@@ -32,53 +23,63 @@ const Login = () => {
       senha: "",
     },
   });
+
   const router = useRouter();
-  const onSubmit = (data: LoginData) => {
-    console.log("Login realizado:", data);
-    router.push("/Company");
+  const { login, isLoading, error } = useLoginCompany();
+  const onSubmit = async (data: LoginData) => {
+    try {
+      await login(data.email, data.senha); // Login bem-sucedido
+      router.push("/Company"); // Redireciona apenas se o login der certo
+    } catch (err: unknown) {
+      console.error("Erro ao fazer login:", err);
+
+      // Verifica se o erro é uma instância de Error
+      if (err instanceof Error) {
+        alert(
+          err.message || "Erro ao fazer login. Verifique suas credenciais."
+        );
+      } else {
+        alert("Erro desconhecido. Tente novamente.");
+      }
+    }
   };
 
   return (
     <div className="max-w-md mx-auto mt-20 bg-white shadow-lg rounded-xl p-8">
       <h2 className="text-2xl font-semibold mb-6 text-[#00008b]">Login</h2>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input placeholder="seuemail@exemplo.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <div className="space-y-4">
+          <label>Email</label>
+          <Input
+            {...form.register("email")}
+            placeholder="seuemail@exemplo.com"
           />
-          <FormField
-            control={form.control}
-            name="senha"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Senha</FormLabel>
-                <FormControl>
-                  <Input type="password" placeholder="••••••••" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+        </div>
+        <div className="space-y-4">
+          <label>Senha</label>
+          <Input
+            type="password"
+            {...form.register("senha")}
+            placeholder="••••••••"
           />
-          <div className="flex justify-center">
-            <Button
-              type="submit"
-              className="w-[300px] font-semibold bg-[#00008b] text-white hover:bg-blue-800"
-            >
-              Entrar
-            </Button>
-          </div>
-        </form>
-      </Form>
+        </div>
+
+        {error && (
+          <p className="text-red-600 text-sm text-center">
+            E-mail ou senha inválidos.
+          </p>
+        )}
+
+        <div className="flex justify-center">
+          <Button
+            type="submit"
+            className="w-[300px] font-semibold bg-[#00008b] text-white hover:bg-blue-800"
+            disabled={isLoading}
+          >
+            {isLoading ? "Entrando..." : "Entrar"}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 };

@@ -9,7 +9,7 @@ export default function Projeto() {
   const [activeTab, setActiveTab] = useState("sobre");
   const links = [
     { href: "/Database/Curso", label: "Cursos" },
-    { href: "/Database/Vagas", label: "Vagas" },
+    { href: "/Database/Ranking", label: "Ranking" },
     { href: "/Database/Projetos", label: "Projetos" },
   ];
 

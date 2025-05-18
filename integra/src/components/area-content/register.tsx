@@ -156,7 +156,7 @@ const Register: React.FC<RegisterProps> = ({ redirectPath }) => {
               type="submit"
               className="bg-[#00008b] text-white hover:bg-blue-800 w-100"
             >
-              Cadastre sua empresa
+              Cadastre-se
             </Button>
           </div>
         </form>

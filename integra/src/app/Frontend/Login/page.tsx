@@ -6,7 +6,7 @@ export default function Login() {
   return (
     <div>
       <Header />
-      <LoginFront/>
+      <LoginFront redirectPath={""}/>
     </div>
   );
 }
