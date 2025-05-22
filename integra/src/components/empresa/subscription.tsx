@@ -9,12 +9,12 @@ import { useCreateCompany } from "@/services/hooks/createCompany";
 
 const subscriptionSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),
-  companyName: z.string().min(1, "Nome da empresa é obrigatório"),
+  nomeEmpresa: z.string().min(1, "Nome da empresa é obrigatório"),
   cnpj: z.string().min(1, "CNPJ é obrigatório"),
-  address: z.string().min(1, "Endereço é obrigatório"),
-  responsibleName: z.string().min(1, "Nome do responsável é obrigatório"),
-  responsibleRole: z.string().min(1, "Cargo do responsável é obrigatório"),
-  password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
+  endereco: z.string().min(1, "Endereço é obrigatório"),
+  nomeResponsavel: z.string().min(1, "Nome do responsável é obrigatório"),
+  cargoResponsavel: z.string().min(1, "Cargo do responsável é obrigatório"),
+  senha: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
 });
 
 type SubscriptionData = z.infer<typeof subscriptionSchema>;
@@ -24,12 +24,12 @@ const Subscription = () => {
     resolver: zodResolver(subscriptionSchema),
     defaultValues: {
       email: "",
-      companyName: "",
+      nomeEmpresa: "",
       cnpj: "",
-      address: "",
-      responsibleName: "",
-      responsibleRole: "",
-      password: "",
+      endereco: "",
+      nomeResponsavel: "",
+      cargoResponsavel: "",
+      senha: "",
     },
   });
 
@@ -38,13 +38,13 @@ const Subscription = () => {
   const onSubmit = async (data: SubscriptionData) => {
     try {
       const companyData = {
-        companyName: data.companyName,
+        nomeEmpresa: data.nomeEmpresa,
         cnpj: data.cnpj,
-        address: data.address,
-        responsibleName: data.responsibleName,
-        responsibleRole: data.responsibleRole,
+        endereco: data.endereco,
+        nomeResponsavel: data.nomeResponsavel,
+        cargoResponsavel: data.cargoResponsavel,
         email: data.email,
-        password: data.password,
+        senha: data.senha,
       };
       await trigger(companyData);
       router.push("/Login-Empresa");
@@ -81,12 +81,12 @@ const Subscription = () => {
           <div className="space-y-1">
             <label>Nome da Empresa</label>
             <Input
-              {...form.register("companyName")}
+              {...form.register("nomeEmpresa")}
               placeholder="Nome da empresa"
             />
-            {form.formState.errors.companyName && (
+            {form.formState.errors.nomeEmpresa && (
               <p className="text-sm text-red-500">
-                {form.formState.errors.companyName.message}
+                {form.formState.errors.nomeEmpresa.message}
               </p>
             )}
           </div>
@@ -107,12 +107,12 @@ const Subscription = () => {
           <div className="space-y-1">
             <label>Endereço</label>
             <Input
-              {...form.register("address")}
+              {...form.register("endereco")}
               placeholder="Endereço da empresa"
             />
-            {form.formState.errors.address && (
+            {form.formState.errors.endereco && (
               <p className="text-sm text-red-500">
-                {form.formState.errors.address.message}
+                {form.formState.errors.endereco.message}
               </p>
             )}
           </div>
@@ -120,12 +120,12 @@ const Subscription = () => {
           <div className="space-y-1">
             <label>Nome do Responsável</label>
             <Input
-              {...form.register("responsibleName")}
+              {...form.register("nomeResponsavel")}
               placeholder="Responsável"
             />
-            {form.formState.errors.responsibleName && (
+            {form.formState.errors.nomeResponsavel && (
               <p className="text-sm text-red-500">
-                {form.formState.errors.responsibleName.message}
+                {form.formState.errors.nomeResponsavel.message}
               </p>
             )}
           </div>
@@ -133,12 +133,12 @@ const Subscription = () => {
           <div className="space-y-1">
             <label>Cargo do Responsável</label>
             <Input
-              {...form.register("responsibleRole")}
+              {...form.register("cargoResponsavel")}
               placeholder="Cargo do responsável"
             />
-            {form.formState.errors.responsibleRole && (
+            {form.formState.errors.cargoResponsavel && (
               <p className="text-sm text-red-500">
-                {form.formState.errors.responsibleRole.message}
+                {form.formState.errors.cargoResponsavel.message}
               </p>
             )}
           </div>
@@ -147,12 +147,12 @@ const Subscription = () => {
             <label>Senha</label>
             <Input
               type="password"
-              {...form.register("password")}
+              {...form.register("senha")}
               placeholder="••••••••"
             />
-            {form.formState.errors.password && (
+            {form.formState.errors.senha && (
               <p className="text-sm text-red-500">
-                {form.formState.errors.password.message}
+                {form.formState.errors.senha.message}
               </p>
             )}
           </div>

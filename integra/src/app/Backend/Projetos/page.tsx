@@ -11,7 +11,7 @@ export default function Projeto() {
 
   const links = [
     { href: "/Backend/Curso", label: "Cursos" },
-    { href: "/Backend/Vagas", label: "Vagas" },
+    { href: "/Backend/Ranking", label: "Ranking" },
     { href: "/Backend/Projetos", label: "Projetos" },
   ];
 

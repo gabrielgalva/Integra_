@@ -28,22 +28,13 @@ const Login = () => {
   const { login, isLoading, error } = useLoginCompany();
   const onSubmit = async (data: LoginData) => {
     try {
-      await login(data.email, data.senha); // Login bem-sucedido
-      router.push("/Company"); // Redireciona apenas se o login der certo
-    } catch (err: unknown) {
-      console.error("Erro ao fazer login:", err);
-
-      // Verifica se o erro é uma instância de Error
-      if (err instanceof Error) {
-        alert(
-          err.message || "Erro ao fazer login. Verifique suas credenciais."
-        );
-      } else {
-        alert("Erro desconhecido. Tente novamente.");
-      }
+      const redirectTo = await login(data.email, data.senha);
+      router.push(redirectTo);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (err) {
+      // tratar erro
     }
   };
-
   return (
     <div className="max-w-md mx-auto mt-20 bg-white shadow-lg rounded-xl p-8">
       <h2 className="text-2xl font-semibold mb-6 text-[#00008b]">Login</h2>

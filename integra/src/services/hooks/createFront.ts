@@ -2,7 +2,7 @@ import useSWRMutation from "swr/mutation";
 import { fetcher } from "../utils/fetcher";
 
 type FrontData = {
-  fullName: string;
+  nomeCompleto: string;
   linkedin: string;
   github: string;
   matricula: string;
@@ -23,4 +23,4 @@ const createFront = async (url: string, { arg }: { arg: FrontData }) => {
 };
 
 export const useCreateFront = () =>
-  useSWRMutation("/api/Auth/register/frontend", createFront);
+  useSWRMutation("/api/Auth/register-frontend", createFront);

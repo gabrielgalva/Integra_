@@ -19,7 +19,7 @@ import { useCreateBD } from "@/services/hooks/createBD";
 
 const subscriptionSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),
-  fullName: z.string().min(1, "Nome é obrigatório"),
+  nomeCompleto: z.string().min(1, "Nome é obrigatório"),
   linkedin: z.string().min(1, "Linkedin é obrigatório"),
   github: z.string().min(1, "Github é obrigatório"),
   matricula: z.string().min(1, "Matrícula é obrigatório"),
@@ -37,7 +37,7 @@ const Register: React.FC<RegisterProps> = ({}) => {
     resolver: zodResolver(subscriptionSchema),
     defaultValues: {
       email: "",
-      fullName: "",
+      nomeCompleto: "",
       linkedin: "",
       github: "",
       matricula: "",
@@ -51,7 +51,7 @@ const Register: React.FC<RegisterProps> = ({}) => {
   const onSubmit = async (data: SubscriptionData) => {
     try {
       const BDData = {
-        fullName: data.fullName,
+        nomeCompleto: data.nomeCompleto,
         email: data.email,
         password: data.password,
         matricula: data.matricula,
@@ -109,7 +109,7 @@ const Register: React.FC<RegisterProps> = ({}) => {
               />
               <FormField
                 control={form.control}
-                name="fullName"
+                name="nomeCompleto"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Nome completo</FormLabel>

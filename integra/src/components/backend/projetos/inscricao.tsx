@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Undo2 } from "lucide-react";
+import { InscrevaBack } from "@/services/hooks/inscrevaBack";
 
 const inscricaoSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),
@@ -29,10 +30,7 @@ interface InscricaoProps {
   setActiveTab: React.Dispatch<React.SetStateAction<string>>;
 }
 
-const Inscricao: React.FC<InscricaoProps> = ({
-  redirectPath,
-  setActiveTab,
-}) => {
+const Inscricao: React.FC<InscricaoProps> = ({ setActiveTab }) => {
   const form = useForm<InscricaoData>({
     resolver: zodResolver(inscricaoSchema),
     defaultValues: {
@@ -42,12 +40,16 @@ const Inscricao: React.FC<InscricaoProps> = ({
   });
 
   const router = useRouter();
-
-  const onSubmit = (data: InscricaoData) => {
-    console.log("Inscrição Realizada:", data);
-    router.push(redirectPath);
+  const { login } = InscrevaBack();
+  const onSubmit = async (data: InscricaoData) => {
+    try {
+      const redirectTo = await login(data.email, data.senha);
+      router.push(redirectTo);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (err) {
+      // tratar erro
+    }
   };
-
   return (
     <div>
       <div className="">

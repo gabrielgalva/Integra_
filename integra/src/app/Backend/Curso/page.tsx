@@ -4,7 +4,7 @@ import Header from "@/components/header/header";
 export default function CursoBack() {
   const links = [
     { href: "/Backend/Curso", label: "Cursos" },
-    { href: "/Backend/Vagas", label: "Vagas" },
+    { href: "/Backend/Ranking", label: "Ranking" },
     { href: "/Backend/Projetos", label: "Projetos" },
   ];
   return (

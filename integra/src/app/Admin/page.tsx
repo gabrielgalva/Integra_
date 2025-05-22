@@ -201,31 +201,90 @@ export default function Admin() {
               </div>
             </div>
 
-            {/* Formulário de Avaliação */}
-            <div className="w-1/3 bg-[#00008b] text-white  shadow rounded-md p-6">
-              <h3 className="text-lg font-bold mb-4">
-                Avalie o candidato e verifique se ele atinge os requisitos
-                mínimos para ser aprovado:
-              </h3>
+            <div className="w-1/3 bg-white text-[#00008b] shadow rounded-md p-6 border border-gray-200">
+              <h3 className="text-lg font-bold mb-4">Avaliação do Candidato</h3>
+              <p className="mb-4 text-gray-700">
+                Analise cada critério abaixo e marque apenas os que o candidato
+                atende. O candidato precisa atingir pelo menos{" "}
+                <span className="font-semibold">80%</span> dos critérios para
+                ser aprovado.
+              </p>
               <form className="grid grid-cols-1 gap-4">
-                {Object.keys(formData).map((key) => (
-                  <label key={key} className="flex items-center gap-2">
+                {[
+                  {
+                    key: "frontend",
+                    label: "Conhecimento em Frontend (React, Next.js, etc.)",
+                  },
+                  {
+                    key: "backend",
+                    label: "Conhecimento em Backend (Node.js, APIs REST, etc.)",
+                  },
+                  { key: "database", label: "Conhecimento em Banco de Dados" },
+                  {
+                    key: "university",
+                    label: "Ensino Superior em andamento ou concluído",
+                  },
+                  { key: "github", label: "Portfólio no GitHub" },
+                  {
+                    key: "platform",
+                    label: "Experiência com plataformas de versionamento",
+                  },
+                  { key: "logic", label: "Raciocínio lógico" },
+                  {
+                    key: "experience",
+                    label: "Experiência profissional prévia",
+                  },
+                  { key: "english", label: "Inglês intermediário ou avançado" },
+                  {
+                    key: "education",
+                    label: "Cursos complementares relevantes",
+                  },
+                ].map(({ key, label }) => (
+                  <label
+                    key={key}
+                    className="flex items-center gap-3 p-2 rounded hover:bg-gray-50 transition"
+                  >
                     <input
                       type="checkbox"
                       name={key}
                       checked={formData[key as keyof typeof formData]}
                       onChange={handleFormChange}
+                      className="accent-[#00008b] w-5 h-5"
                     />
-                    {key.charAt(0).toUpperCase() +
-                      key.slice(1).replace(/_/g, " ")}
+                    <span className="text-base">{label}</span>
                   </label>
                 ))}
               </form>
+              <div className="mt-4 flex items-center gap-2">
+                <span className="text-sm text-gray-600">Progresso:</span>
+                <div className="w-full bg-gray-200 rounded h-2">
+                  <div
+                    className="bg-[#00008b] h-2 rounded"
+                    style={{
+                      width: `${
+                        (Object.values(formData).filter(Boolean).length /
+                          Object.keys(formData).length) *
+                        100
+                      }%`,
+                      transition: "width 0.3s",
+                    }}
+                  />
+                </div>
+                <span className="text-sm font-semibold ml-2">
+                  {Math.round(
+                    (Object.values(formData).filter(Boolean).length /
+                      Object.keys(formData).length) *
+                      100
+                  )}
+                  %
+                </span>
+              </div>
               <Button
                 onClick={handleSubmit}
-                className="mt-6 bg-white text-[#00008b] w-full rounded"
+                className="mt-6 bg-[#00008b] text-white w-full rounded font-semibold text-lg"
+                disabled={Object.values(formData).filter(Boolean).length === 0}
               >
-                Avalie o candidato
+                Avaliar Candidato
               </Button>
             </div>
           </div>

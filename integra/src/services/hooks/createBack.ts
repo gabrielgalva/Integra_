@@ -2,7 +2,7 @@ import useSWRMutation from "swr/mutation";
 import { fetcher } from "../utils/fetcher";
 
 type BackData = {
-  fullName: string;
+  nomeCompleto: string;
   linkedin: string;
   github: string;
   matricula: string;
@@ -23,4 +23,4 @@ const createBack = async (url: string, { arg }: { arg: BackData }) => {
 };
 
 export const useCreateBack = () =>
-  useSWRMutation("/api/Auth/register/backend", createBack);
+  useSWRMutation("/api/Auth/register-backend", createBack);

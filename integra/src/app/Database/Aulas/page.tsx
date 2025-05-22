@@ -12,7 +12,7 @@ export default function Aulas() {
       <Header showAvatar={true} />
 
       <div className="">
-        <div className="flex gap-40">
+        <div className="flex gap-40 mt-20">
           <div className="mt-8 mb-6 flex ">
             <Link href={"/Database/Curso"}>
               <Button className="bg-[#00008b] text-white hover:bg-blue-800 w-16 h-10 rounded-none">
@@ -20,7 +20,7 @@ export default function Aulas() {
               </Button>
             </Link>
           </div>
-          <div className="flex gap-4 ">
+          <div className="flex gap-4 ml-60">
             <div className="flex mt-8 mb-8">
               <VideoCard />
             </div>

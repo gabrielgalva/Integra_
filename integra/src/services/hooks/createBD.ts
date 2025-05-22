@@ -2,7 +2,7 @@ import useSWRMutation from "swr/mutation";
 import { fetcher } from "../utils/fetcher";
 
 type BDData = {
-  fullName: string;
+  nomeCompleto: string;
   linkedin: string;
   github: string;
   matricula: string;
@@ -23,4 +23,4 @@ const createBD = async (url: string, { arg }: { arg: BDData }) => {
 };
 
 export const useCreateBD = () =>
-  useSWRMutation("/api/Auth/register/database", createBD);
+  useSWRMutation("/api/Auth/register-database", createBD);

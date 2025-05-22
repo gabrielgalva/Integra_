@@ -2,13 +2,13 @@ import useSWRMutation from "swr/mutation";
 import { fetcher } from "../utils/fetcher";
 
 type CompanyData = {
-  companyName: string;
+  nomeEmpresa: string;
   cnpj: string;
-  address: string;
-  responsibleName: string;
-  responsibleRole: string;
+  endereco: string;
+  nomeResponsavel: string;
+  cargoResponsavel: string;
   email: string;
-  password: string;
+  senha: string;
 };
 
 const cleanCNPJ = (cnpj: string) => cnpj.replace(/[^\d]/g, ""); // Remove caracteres especiais do CNPJ
@@ -16,7 +16,7 @@ const cleanCNPJ = (cnpj: string) => cnpj.replace(/[^\d]/g, ""); // Remove caract
 const cleanCompanyData = (data: CompanyData): CompanyData => ({
   ...data,
   cnpj: cleanCNPJ(data.cnpj), // Limpa o CNPJ
-  companyName: data.companyName.trim(), // Remove espaços extras do nome
+  nomeEmpresa: data.nomeEmpresa.trim(), // Remove espaços extras do nome
 });
 
 const createCompany = async (url: string, { arg }: { arg: CompanyData }) => {
@@ -33,4 +33,4 @@ const createCompany = async (url: string, { arg }: { arg: CompanyData }) => {
 };
 
 export const useCreateCompany = () =>
-  useSWRMutation("/api/CompanyAuth/register", createCompany);
+  useSWRMutation("/api/Company/register", createCompany);

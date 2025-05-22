@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useLoginCompany } from "@/services/hooks/useLoginCompany";
+import { useLogin } from "@/services/hooks/login";
 
 const loginSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),
@@ -26,22 +26,14 @@ const Login = () => {
   });
 
   const router = useRouter();
-  const { login, isLoading, error } = useLoginCompany();
+  const { login, isLoading, error } = useLogin();
   const onSubmit = async (data: LoginData) => {
     try {
-      await login(data.email, data.senha); // Login bem-sucedido
-      router.push("/Company"); // Redireciona apenas se o login der certo
-    } catch (err: unknown) {
-      console.error("Erro ao fazer login:", err);
-
-      // Verifica se o erro é uma instância de Error
-      if (err instanceof Error) {
-        alert(
-          err.message || "Erro ao fazer login. Verifique suas credenciais."
-        );
-      } else {
-        alert("Erro desconhecido. Tente novamente.");
-      }
+      const redirectTo = await login(data.email, data.senha);
+      router.push(redirectTo);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (err) {
+      // tratar erro
     }
   };
 

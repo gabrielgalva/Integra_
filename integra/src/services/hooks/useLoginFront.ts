@@ -10,26 +10,23 @@ export const useLoginFront = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [token, setToken] = useState<string | null>(null);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, senha: string) => {
     setIsLoading(true);
     setError(null);
 
     const loginData = {
       email,
-      password,
+      senha,
     };
 
     try {
-      const response = await fetcher<LoginResponse>(
-        "/api/Auth/login/frontend",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(loginData),
-        }
-      );
+      const response = await fetcher<LoginResponse>("/api/Auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(loginData),
+      });
 
       setToken(response.token);
       localStorage.setItem("authToken", response.token);

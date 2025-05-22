@@ -10,17 +10,17 @@ export const useLoginBack = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [token, setToken] = useState<string | null>(null);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, senha: string) => {
     setIsLoading(true);
     setError(null);
 
     const loginData = {
       email,
-      password,
+      senha,
     };
 
     try {
-      const response = await fetcher<LoginResponse>("/api/Auth/login/backend", {
+      const response = await fetcher<LoginResponse>("/api/Auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
