@@ -21,7 +21,7 @@ export const useLoginCompany = () => {
     };
 
     try {
-      const response = await fetcher<LoginResponse>("/api/Company/login", {
+      const response = await fetcher<LoginResponse>("/api/Auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

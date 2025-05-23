@@ -23,7 +23,13 @@ const subscriptionSchema = z.object({
   linkedin: z.string().min(1, "Linkedin é obrigatório"),
   github: z.string().min(1, "Github é obrigatório"),
   matricula: z.string().min(1, "Matrícula é obrigatório"),
-  password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
+  password: z
+    .string()
+    .min(6, "A senha deve ter no mínimo 6 caracteres")
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/,
+      "A senha deve conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial"
+    ),
 });
 
 type SubscriptionData = z.infer<typeof subscriptionSchema>;

@@ -20,7 +20,13 @@ import { InscrevaBack } from "@/services/hooks/inscrevaBack";
 
 const inscricaoSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),
-  senha: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
+  senha: z
+    .string()
+    .min(6, "A senha deve ter no mínimo 6 caracteres")
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/,
+      "A senha deve conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial"
+    ),
 });
 
 type InscricaoData = z.infer<typeof inscricaoSchema>;
@@ -43,8 +49,8 @@ const Inscricao: React.FC<InscricaoProps> = ({ setActiveTab }) => {
   const { login } = InscrevaBack();
   const onSubmit = async (data: InscricaoData) => {
     try {
-      const redirectTo = await login(data.email, data.senha);
-      router.push(redirectTo);
+      await login(data.email, data.senha);
+      router.push("/Backend/Nextgen");
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (err) {
       // tratar erro

@@ -3,7 +3,6 @@ import { fetcher } from "../utils/fetcher";
 
 interface LoginResponse {
   token: string;
-  redirectTo?: string; // Adicione isso para receber o caminho do backend
 }
 
 export const InscrevaFront = () => {
@@ -32,8 +31,8 @@ export const InscrevaFront = () => {
       setToken(response.token);
       localStorage.setItem("authToken", response.token);
 
-      // Retorne o caminho de redirecionamento se vier do backend
-      return response.redirectTo || "/"; // fallback para home se não vier nada
+      // Sempre retorna para /NextGen após login
+      return "/Frontend/NextGen";
     } catch (err: unknown) {
       const errorMsg =
         err instanceof Error && err.message

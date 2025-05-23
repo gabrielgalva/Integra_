@@ -14,7 +14,13 @@ const subscriptionSchema = z.object({
   endereco: z.string().min(1, "Endereço é obrigatório"),
   nomeResponsavel: z.string().min(1, "Nome do responsável é obrigatório"),
   cargoResponsavel: z.string().min(1, "Cargo do responsável é obrigatório"),
-  senha: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
+  senha: z
+    .string()
+    .min(6, "A senha deve ter no mínimo 6 caracteres")
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/,
+      "A senha deve conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial"
+    ),
 });
 
 type SubscriptionData = z.infer<typeof subscriptionSchema>;
@@ -134,7 +140,7 @@ const Subscription = () => {
             <label>Cargo do Responsável</label>
             <Input
               {...form.register("cargoResponsavel")}
-              placeholder="Cargo do responsável"
+              placeholder="Cargo do responsável(chefe ou rh)"
             />
             {form.formState.errors.cargoResponsavel && (
               <p className="text-sm text-red-500">

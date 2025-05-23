@@ -33,4 +33,4 @@ const createCompany = async (url: string, { arg }: { arg: CompanyData }) => {
 };
 
 export const useCreateCompany = () =>
-  useSWRMutation("/api/Company/register", createCompany);
+  useSWRMutation("/api/Auth/register-company", createCompany);
