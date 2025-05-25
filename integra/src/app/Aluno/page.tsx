@@ -3,10 +3,10 @@ import SobreProjeto from "@/components/aluno/about-project";
 import AreasEstudo from "@/components/aluno/areas-of-study";
 import HeaderAluno from "@/components/aluno/header";
 import SubHeader from "@/components/header/sub-header";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
-export default function Aluno() {
+function AlunoContent() {
   const searchParams = useSearchParams();
   const defaultTab = searchParams.get("tab") || "sobre";
   const [activeTab, setActiveTab] = useState(defaultTab);
@@ -34,5 +34,13 @@ export default function Aluno() {
         {activeTab === "areas" && <AreasEstudo />}
       </div>
     </div>
+  );
+}
+
+export default function Aluno() {
+  return (
+    <Suspense>
+      <AlunoContent />
+    </Suspense>
   );
 }

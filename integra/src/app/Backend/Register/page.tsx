@@ -5,7 +5,7 @@ export default function Register() {
   return (
     <div>
       <Header />
-      <RegisterBack />;
+      <RegisterBack redirectPath={""} />;
     </div>
   );
 }

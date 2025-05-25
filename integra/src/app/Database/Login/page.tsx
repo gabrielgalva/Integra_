@@ -5,7 +5,7 @@ export default function Login() {
   return (
     <div>
       <Header />
-      <LoginDB />
+      <LoginDB redirectPath={""} />
     </div>
   );
 }
