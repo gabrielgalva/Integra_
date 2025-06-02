@@ -22,7 +22,7 @@ export default function Aluno() {
         tabs={tabs}
       />
 
-      <div className="p-10">
+      <div className="">
         {activeTab === "sobre" && <SobreProjeto setActiveTab={setActiveTab} />}
         {activeTab === "inscrição" && <Subscription />}
       </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import ContentLayout from "../content/content";
+
 import { Button } from "../ui/button";
 import { Undo2 } from "lucide-react";
 import Link from "next/link";
@@ -22,44 +22,49 @@ const AreaContent: React.FC<AreaContentProps> = ({
   signupLink,
 }) => {
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="mt-8">
+    <div className="min-h-screen flex flex-col bg-white">
+      <div className="mt-6 ml-6">
         <Link href={backLink}>
-          <Button className="bg-[#00008b] text-white hover:bg-blue-800 w-16 h-10 rounded-none">
+          <Button
+            variant="ghost"
+            className="bg-[#00008b] text-white hover:bg-blue-800 w-12 h-10"
+          >
             <Undo2 />
           </Button>
         </Link>
       </div>
 
-      <div className="flex items-center justify-center px-4 py-12 flex-1">
-        <ContentLayout>
-          <div className="max-w-3xl mx-auto">
-            <h1 className="text-3xl text-[#00008b] font-bold p-6">{title}</h1>
-            <p className="text-md mb-8 px-6">{description}</p>
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="bg-gray-50 rounded-2xl shadow-lg p-8 w-full max-w-6xl">
+          <section className="max-w-3xl mx-auto space-y-10">
+            <header className="text-center space-y-2">
+              <h1 className="text-4xl font-bold text-[#00008b]">{title}</h1>
+              <p className="text-lg text-gray-700 mt-8 font-bold px-4">
+                {description}
+              </p>
+            </header>
 
-            <div className="flex flex-col items-center">
-              <div className="bg-[#00008b] text-white rounded-xl p-6 mb-6 shadow-md w-100">
-                <h2 className="text-xl font-semibold mb-4 text-center">
-                  {question}
-                </h2>
-                <ul className="list-decimal list-inside space-y-2">
-                  {options.map((option, index) => (
-                    <li key={index} className="text-base">
-                      {option}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <article className="bg-[#00008b] text-white rounded-xl p-8 shadow-lg">
+              <h2 className="text-2xl font-semibold text-center mb-6">
+                {question}
+              </h2>
+              <ul className="list-decimal list-inside space-y-3 text-base">
+                {options.map((option, index) => (
+                  <li key={index}>{option}</li>
+                ))}
+              </ul>
+            </article>
 
+            <div className="flex justify-center">
               <Link href={signupLink}>
-                <Button className="bg-[#00008b] text-white px-6 py-3 mb-8 hover:bg-blue-800 w-60 h-10">
+                <Button className="bg-[#00008b] text-white hover:bg-blue-800 px-6 py-3 w-60 h-12 text-base">
                   Clique para se inscrever!
                 </Button>
               </Link>
             </div>
-          </div>
-        </ContentLayout>
-      </div>
+          </section>
+        </div>
+      </main>
     </div>
   );
 };

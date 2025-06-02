@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Undo2 } from "lucide-react";
+import Header from "@/components/header/header";
 
 export default function AlunoDetailsPage() {
   const router = useRouter();
@@ -40,102 +41,132 @@ export default function AlunoDetailsPage() {
         empresa: "Avanade Brasil",
         cargo:
           "Sr Associate Intelligent Automation Software Engineering (Março 2025 - Até o momento)",
+        periodo: "",
       },
     ],
   };
 
   return (
-    <div className="p-16 mx-auto flex gap-12 space-y-4">
-      <Button
-        onClick={() => router.push("/Company")}
-        className="bg-[#00008b] text-white hover:bg-blue-800 w-20 mb-6"
-      >
-        <Undo2 />
-      </Button>
-      <div className="border shadow p-6 rounded-xl bg-white">
-        <h2 className="text-2xl font-bold text-[#00008b] mb-6">
-          Visualize os dados do aluno selecionado
-        </h2>
-        <div className="grid grid-cols-2 gap-8">
-          {/* Informações Pessoais */}
-          <div>
-            <h3 className="text-lg font-bold text-[#00008b] mb-4">
-              Informações Pessoais
-            </h3>
-            <p>Nome: {aluno.nome}</p>
-            <p>Idade: {aluno.idade} anos</p>
-            <p>Gênero: {aluno.genero}</p>
-            <p>Email: {aluno.email}</p>
-            <p>Localização: {aluno.localizacao}</p>
-          </div>
+    <div>
+      <Header />
+      <div className="min-h-screen bg-gray-50 p-8 md:p-16">
+        <Button
+          onClick={() => router.push("/Company")}
+          className="mb-8 w-20 flex items-center h-14 gap-2 bg-[#00008b] text-white hover:bg-blue-900"
+        >
+          <Undo2 size={18} />
+        </Button>
 
-          {/* Habilidades */}
-          <div>
-            <h3 className="text-lg font-bold text-[#00008b] mb-4">
-              Habilidades
-            </h3>
-            <ul className="list-disc pl-5">
-              {aluno.habilidades.map((habilidade, index) => (
-                <li key={index}>{habilidade}</li>
-              ))}
-            </ul>
-          </div>
+        <div className="max-w-5xl mx-auto bg-white rounded-xl shadow-lg p-8">
+          <h1 className="text-3xl font-extrabold text-[#00008b] mb-8 text-center">
+            Detalhes do Participante
+          </h1>
 
-          {/* Objetivo */}
-          <div className=" w-80">
-            <h3 className="text-lg font-bold w-10 text-[#00008b]  mb-4">
-              Objetivo
-            </h3>
-            <p>{aluno.objetivo}</p>
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <section className="space-y-3">
+              <h2 className="text-xl font-semibold text-[#00008b] border-b-2 border-[#00008b] pb-2">
+                Informações Pessoais
+              </h2>
+              <p>
+                <span className="font-semibold">Nome:</span> {aluno.nome}
+              </p>
+              <p>
+                <span className="font-semibold">Idade:</span> {aluno.idade} anos
+              </p>
+              <p>
+                <span className="font-semibold">Gênero:</span> {aluno.genero}
+              </p>
+              <p>
+                <span className="font-semibold">Email:</span>{" "}
+                <a
+                  href={`mailto:${aluno.email}`}
+                  className="text-[#00008b] hover:underline"
+                >
+                  {aluno.email}
+                </a>
+              </p>
+              <p>
+                <span className="font-semibold">Localização:</span>{" "}
+                {aluno.localizacao}
+              </p>
+            </section>
 
-          {/* Contato */}
+            <section className="space-y-3">
+              <h2 className="text-xl font-semibold text-[#00008b] border-b-2 border-[#00008b] pb-2">
+                Objetivo
+              </h2>
+              <p className="text-justify leading-relaxed">{aluno.objetivo}</p>
+            </section>
 
-          {/* Educação */}
-          <div>
-            <h3 className="text-lg font-bold text-[#00008b]  mb-4">Educação</h3>
-            <p>{aluno.educacao.curso}</p>
-            <p>{aluno.educacao.instituicao}</p>
-            <p>{aluno.educacao.periodo}</p>
-          </div>
+            <section className="space-y-3">
+              <h2 className="text-xl font-semibold text-[#00008b] border-b-2 border-[#00008b] pb-2">
+                Habilidades
+              </h2>
+              <ul className="list-disc list-inside space-y-1 text-gray-700">
+                {aluno.habilidades.map((habilidade, idx) => (
+                  <li key={idx}>{habilidade}</li>
+                ))}
+              </ul>
+            </section>
 
-          <div>
-            <h3 className="text-lg font-bold text-[#00008b]  mb-4">Contato</h3>
-            <p>
-              GitHub:{" "}
-              <a
-                href={`https://${aluno.contato.github}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-black hover:underline"
-              >
-                {aluno.contato.github}
-              </a>
-            </p>
-            <p>
-              LinkedIn:{" "}
-              <a
-                href={aluno.contato.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-black hover:underline"
-              >
-                {aluno.contato.linkedin}
-              </a>
-            </p>
-          </div>
-          {/* Experiência Profissional */}
-          <div>
-            <h3 className="text-lg font-bold  text-[#00008b] mb-4">
-              Experiência Profissional
-            </h3>
-            {aluno.experiencia.map((exp, index) => (
-              <div key={index} className="mb-4">
-                <p className="font-medium">{exp.empresa}</p>
-                <p>{exp.cargo}</p>
-                <p>{exp.periodo}</p>
+            <section className="space-y-3">
+              <h2 className="text-xl font-semibold text-[#00008b] border-b-2 border-[#00008b] pb-2">
+                Educação
+              </h2>
+              <p className="font-semibold">{aluno.educacao.curso}</p>
+              <p>{aluno.educacao.instituicao}</p>
+              <p className="text-gray-600">{aluno.educacao.periodo}</p>
+            </section>
+
+            <section className="space-y-3 md:col-span-2">
+              <h2 className="text-xl font-semibold text-[#00008b] border-b-2 border-[#00008b] pb-2">
+                Contato
+              </h2>
+              <p>
+                GitHub:{" "}
+                <a
+                  href={`https://${aluno.contato.github}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#00008b] hover:underline"
+                >
+                  {aluno.contato.github}
+                </a>
+              </p>
+              <p>
+                LinkedIn:{" "}
+                <a
+                  href={aluno.contato.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#00008b] hover:underline"
+                >
+                  {aluno.contato.linkedin}
+                </a>
+              </p>
+            </section>
+
+            <section className="space-y-3 md:col-span-2">
+              <h2 className="text-xl font-semibold text-[#00008b] border-b-2 border-[#00008b] pb-2">
+                Experiência Profissional
+              </h2>
+              <div className="space-y-4">
+                {aluno.experiencia.map((exp, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 bg-gray-100 rounded-lg border border-gray-200"
+                  >
+                    <p className="font-semibold text-[#00008b]">
+                      {exp.empresa}
+                    </p>
+                    <p>{exp.cargo}</p>
+                    {exp.periodo && (
+                      <p className="text-gray-600 italic">{exp.periodo}</p>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
+            </section>
           </div>
         </div>
       </div>

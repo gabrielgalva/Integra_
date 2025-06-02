@@ -2,139 +2,113 @@
 
 import { Button } from "@/components/ui/button";
 import { Undo2 } from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 import React from "react";
 
-const RankingTable = ({ onBackClick }: { onBackClick: () => void }) => {
-  const rankingData = [
-    { rank: "001", student: "Aluno001", area: "Backend" },
-    { rank: "002", student: "Aluno002", area: "Backend" },
-    { rank: "003", student: "Aluno003", area: "Backend" },
-    { rank: "004", student: "Aluno004", area: "Backend" },
-    { rank: "005", student: "Aluno005", area: "Backend" },
-    { rank: "006", student: "Aluno006", area: "Backend" },
-    { rank: "007", student: "Aluno007", area: "Backend" },
-  ];
+const rankingData = [
+  { rank: "001", student: "Marcos", area: "Backend", score: 95 },
+  { rank: "002", student: "Paula", area: "Backend", score: 90 },
+  { rank: "003", student: "Michele", area: "Backend", score: 88 },
+  { rank: "004", student: "Milena", area: "Backend", score: 82 },
+  { rank: "005", student: "Pedro", area: "Backend", score: 78 },
+  { rank: "006", student: "Gustavo", area: "Backend", score: 75 },
+  { rank: "007", student: "Marta", area: "Backend", score: 72 },
+];
 
+export default function RankingTable({
+  onBackClick,
+}: {
+  onBackClick: () => void;
+}) {
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-gradient-to-r from-[#f8fafc] via-white to-[#f8fafc]">
-      {/* Left Section */}
+    <div className="flex flex-col w-full min-h-screen bg-gradient-to-r from-[#f8fafc] via-white to-[#f8fafc] p-6">
       <Button
         onClick={onBackClick}
-        className="mt-8 bg-[#00008b] w-12 ml-4 h-12 text-white rounded-full shadow hover:bg-blue-900 hover:text-white border-none transition"
+        className="mb-6 bg-[#00008b] w-12 h-12 text-white rounded-full shadow hover:bg-blue-900 border-none"
       >
         <Undo2 />
       </Button>
-      <div className="flex-1 ml-0 md:ml-20 p-4 md:p-8 flex flex-col items-center">
-        <h1 className="text-3xl mt-10 font-bold text-[#00008b] mb-8 tracking-tight">
-          Ranking de melhores alunos
-        </h1>
-        <div className="w-full max-w-2xl bg-white border border-gray-100 rounded-xl shadow p-0 overflow-hidden">
-          <table className="w-full text-left border-collapse">
+
+      <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex-1 bg-white rounded-2xl shadow-xl p-8">
+          <h1 className="text-3xl font-bold text-[#00008b] mb-4">
+            Ranking de Destaque
+          </h1>
+          <div className="space-y-4">
+            {rankingData.slice(0, 3).map((item, index) => (
+              <div
+                key={item.rank}
+                className="flex items-center justify-between p-4 rounded-xl border bg-gray-50"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="text-2xl">
+                    {index === 0 ? "🥇" : index === 1 ? "🥈" : "🥉"}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-lg text-gray-800">
+                      {item.student}
+                    </p>
+                    <p className="text-sm text-gray-600">{item.area}</p>
+                  </div>
+                </div>
+                <span className="font-bold text-blue-800 text-lg">
+                  {item.score} pts
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8">
+            <h2 className="text-xl font-semibold text-[#00008b] mb-2">
+              Desempenho Geral
+            </h2>
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart data={rankingData}>
+                <XAxis dataKey="student" />
+                <YAxis />
+                <Tooltip />
+                <Bar dataKey="score" fill="#00008b" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="flex-1 bg-white rounded-2xl shadow-xl p-8 overflow-x-auto">
+          <h2 className="text-2xl font-bold text-[#00008b] mb-6 text-center">
+            Todos os Participantes
+          </h2>
+          <table className="min-w-full text-sm border-separate border-spacing-y-2">
             <thead>
-              <tr className="bg-white border-b border-gray-100">
-                <th className="p-4 font-semibold text-base text-[#00008b]">
-                  <span className="inline-flex items-center gap-2">
-                    <span className="text-lg">🏆</span>Ranking
-                  </span>
-                </th>
-                <th className="p-4 font-semibold text-base text-[#00008b]">
-                  <span className="inline-flex items-center gap-2">
-                    <span className="text-lg">👤</span>Aluno
-                  </span>
-                </th>
-                <th className="p-4 font-semibold text-base text-[#00008b]">
-                  <span className="inline-flex items-center gap-2">
-                    <span className="text-lg">💻</span>Área
-                  </span>
-                </th>
+              <tr className="text-[#00008b] text-left">
+                <th className="px-4 py-2">Posição</th>
+                <th className="px-4 py-2">Aluno</th>
+                <th className="px-4 py-2">Área</th>
+                <th className="px-4 py-2">Pontuação</th>
               </tr>
             </thead>
             <tbody>
               {rankingData.map((item, index) => (
                 <tr
                   key={index}
-                  className={`transition-all duration-200 ${
-                    index === 0
-                      ? "bg-yellow-50"
-                      : index === 1
-                      ? "bg-gray-50"
-                      : index === 2
-                      ? "bg-orange-50"
-                      : "bg-white"
-                  } hover:bg-blue-50`}
+                  className="bg-blue-50 hover:bg-blue-100 text-gray-800 rounded-md"
                 >
-                  <td className="p-4 text-center">
-                    <span
-                      className={`inline-flex items-center justify-center w-9 h-9 rounded-full font-bold text-base shadow-sm ${
-                        index === 0
-                          ? "bg-yellow-400 text-white"
-                          : index === 1
-                          ? "bg-gray-300 text-[#00008b]"
-                          : index === 2
-                          ? "bg-orange-300 text-white"
-                          : "bg-blue-100 text-[#00008b]"
-                      }`}
-                    >
-                      {index === 0
-                        ? "🥇"
-                        : index === 1
-                        ? "🥈"
-                        : index === 2
-                        ? "🥉"
-                        : ""}
-                      {item.rank}
-                    </span>
-                  </td>
-                  <td className="p-4 text-base">
-                    <span
-                      className={`${
-                        index === 0
-                          ? "font-bold text-[#bfa100]"
-                          : index === 1
-                          ? "font-semibold text-[#3b82f6]"
-                          : index === 2
-                          ? "font-semibold text-[#f59e42]"
-                          : "font-medium text-gray-700"
-                      }`}
-                    >
-                      {item.student}
-                    </span>
-                  </td>
-                  <td className="p-4">
-                    <span className="inline-block bg-blue-50 text-[#00008b] px-3 py-1 rounded-full font-medium shadow-sm">
-                      {item.area}
-                    </span>
-                  </td>
+                  <td className="px-4 py-2 font-semibold">#{item.rank}</td>
+                  <td className="px-4 py-2">{item.student}</td>
+                  <td className="px-4 py-2">{item.area}</td>
+                  <td className="px-4 py-2 font-medium">{item.score} pts</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
-
-      {/* Right Section */}
-      <div className="flex-1 bg-white text-[#00008b] p-8 flex flex-col md:ml-20 mt-10 md:mt-0 rounded-tl-2xl rounded-bl-2xl shadow">
-        <h2 className="text-2xl font-bold mb-3">Seu nome não está na lista?</h2>
-        <p className="mb-4 text-base">
-          Não se preocupe, você está numa plataforma onde o crescimento e o
-          aprendizado são constantes e acessíveis!
-        </p>
-        <h2 className="text-xl font-semibold mb-3 mt-6">
-          Quer saber como colocar seu nome na lista?
-        </h2>
-        <p className="mb-4 text-base">
-          Participe ativamente dos cursos, dos sistemas e dos projetos da
-          Integre. Você também poderá fazer parte do nosso ranking e estar cada
-          vez mais próximo do topo da lista.
-        </p>
-        <p className="mt-4 text-base">
-          <strong>Lembre-se:</strong> Aqui priorizamos aprendizado de qualidade
-          de forma ativa. Nós não nos importamos com velocidade, e sim com
-          qualidade!
-        </p>
-      </div>
     </div>
   );
-};
-
-export default RankingTable;
+}

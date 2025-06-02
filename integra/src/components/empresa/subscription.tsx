@@ -56,12 +56,12 @@ const Subscription = () => {
       router.push("/Login-Empresa");
     } catch (error) {
       console.error("Erro ao cadastrar empresa:", error);
-      alert("Erro ao cadastrar empresa. Tente novamente."); // Exibindo um alerta para o usuário
+      alert("Erro ao cadastrar empresa. Tente novamente.");
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto mt-10 bg-white rounded-xl shadow-lg p-8">
+    <div className="max-w-4xl mx-auto mt-30 bg-white rounded-xl shadow-lg p-8">
       <h2 className="text-2xl font-bold mb-2 text-[#00008b]">
         Cadastre sua empresa
       </h2>

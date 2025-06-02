@@ -52,7 +52,7 @@ const Register: React.FC<RegisterProps> = ({ redirectPath }) => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto mt-10 bg-white rounded-xl shadow-lg p-8">
+    <div className=" bg-white  w-[1000px] rounded-xl shadow-lg p-6">
       <h2 className="text-2xl font-bold mb-2 text-[#00008b]">Cadastre-se</h2>
       <p className="text-gray-600 mb-6">
         Preencha todos os campos e cadastre-se.
@@ -61,7 +61,6 @@ const Register: React.FC<RegisterProps> = ({ redirectPath }) => {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Coluna Esquerda */}
             <div className="space-y-4">
               <FormField
                 control={form.control}

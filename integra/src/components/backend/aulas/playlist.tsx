@@ -14,13 +14,13 @@ export function PlaylistCard({
   count,
 }: PlaylistCardProps) {
   return (
-    <div className="flex gap-3  rounded-none  overflow-hidden w-60">
-      <div className="relative w-28 h-20 flex-shrink-0">
+    <div className="flex gap-3  overflow-hidden w-60 bg-white rounded-lg shadow-md">
+      <div className="relative w-28 h-24 flex-shrink-0 bg-white rounded-lg shadow-md overflow-hidden">
         <Image
           src={image}
           alt={title}
           fill
-          className="object-cover"
+          className="object-cover "
           sizes="112px"
         />
         <div className="absolute bottom-0 w-full bg-black/70 text-white text-xs h-5 flex items-center justify-center gap-1">
@@ -57,7 +57,7 @@ export function PlaylistCard({
           {count} +
         </div>
       </div>
-      <div className="flex flex-col justify-center">
+      <div className="flex flex-col justify-center ">
         <span className="font-semibold text-sm">{title}</span>
         <span className="text-xs text-gray-500 flex items-center gap-1">
           {subtitle}

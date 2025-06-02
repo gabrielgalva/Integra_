@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import Header from "@/components/header/header";
 import Painel from "@/components/chefe/painel";
 import Relatorio from "@/components/chefe/relatorio";
-import Header from "@/components/header/header";
 
 export default function Chefe() {
   const [activeComponent, setActiveComponent] = useState<
@@ -11,37 +12,37 @@ export default function Chefe() {
   >("painel");
 
   return (
-    <div>
+    <div className="min-h-screen flex flex-col">
       <Header showAvatar={true} />
-      <div className="flex">
-        {/* Sidebar */}
-        <aside className="w-1/6 bg-[#00008b] min-h-screen text-white p-6">
-          <nav className="space-y-4">
-            <p
-              onClick={() => setActiveComponent("painel")}
-              className={`font-bold text-2xl cursor-pointer p-2 rounded-lg ${
-                activeComponent === "painel"
-                  ? "bg-white text-[#00008b]"
-                  : "hover:bg-white hover:text-[#00008b]"
-              }`}
-            >
-              Painéis
-            </p>
-            <p
-              onClick={() => setActiveComponent("relatorio")}
-              className={`font-bold text-2xl cursor-pointer p-2 rounded-lg ${
-                activeComponent === "relatorio"
-                  ? "bg-white text-[#00008b]"
-                  : "hover:bg-white hover:text-[#00008b]"
-              }`}
-            >
-              Relatórios
-            </p>
-          </nav>
+
+      <div className="flex flex-1">
+        <aside className="w-64 bg-[#00008b] text-white p-6 space-y-4">
+          <h2 className="text-2xl font-bold mb-6">Dashboard</h2>
+          <Button
+            variant={activeComponent === "painel" ? "secondary" : "ghost"}
+            className={`w-full justify-start text-lg ${
+              activeComponent === "painel"
+                ? "bg-blue-900 text-white"
+                : "hover:bg-blue-900 hover:text-white"
+            }`}
+            onClick={() => setActiveComponent("painel")}
+          >
+            Painéis
+          </Button>
+          <Button
+            variant={activeComponent === "relatorio" ? "secondary" : "ghost"}
+            className={`w-full justify-start text-lg ${
+              activeComponent === "relatorio"
+                ? "bg-blue-900 text-white"
+                : "hover:bg-blue-900 hover:text-white"
+            }`}
+            onClick={() => setActiveComponent("relatorio")}
+          >
+            Relatórios
+          </Button>
         </aside>
 
-        {/* Main Content */}
-        <main className="w-full">
+        <main className="flex-1 bg-gray-50 p-8">
           {activeComponent === "painel" && <Painel />}
           {activeComponent === "relatorio" && <Relatorio />}
         </main>

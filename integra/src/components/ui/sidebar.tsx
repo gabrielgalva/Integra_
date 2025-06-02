@@ -6,7 +6,7 @@ import Discord from "@/assets/discord.png";
 
 export default function Sidebar() {
   return (
-    <aside className="bg-[#00008b] text-white w-80 min-h-screen p-8 flex flex-col gap-8 rounded-tr-3xl rounded-br-3xl shadow-lg">
+    <aside className="bg-[#00008b] text-white w-80 min-h-screen p-8 flex flex-col gap-8   shadow-lg">
       <div>
         <h2 className="text-xl font-bold mb-6 tracking-tight">
           Canais Oficiais

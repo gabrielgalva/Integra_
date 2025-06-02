@@ -20,13 +20,13 @@ import { useLoginFront } from "@/services/hooks/useLoginFront";
 
 const loginSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),
-    senha: z
-      .string()
-      .min(6, "A senha deve ter no mínimo 6 caracteres")
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/,
-        "A senha deve conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial"
-      ),
+  senha: z
+    .string()
+    .min(6, "A senha deve ter no mínimo 6 caracteres")
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/,
+      "A senha deve conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial"
+    ),
 });
 
 type LoginData = z.infer<typeof loginSchema>;

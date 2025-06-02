@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLogin } from "@/services/hooks/login";
+import Image from "next/image";
+import Logo from "@/assets/Brasao.png";
 
 const loginSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),
@@ -33,67 +35,84 @@ const Login = () => {
 
   const router = useRouter();
   const { login, isLoading, error } = useLogin();
+
   const onSubmit = async (data: LoginData) => {
     try {
       const redirectTo = await login(data.email, data.senha);
       router.push(redirectTo);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (err) {
-      // tratar erro
+    } catch {
+      // Tratar erro
     }
   };
 
   return (
-    <div className="max-w-md mx-auto mt-20 bg-white shadow-lg rounded-xl p-8">
-      <h2 className="text-2xl font-semibold mb-6 text-[#00008b]">Login</h2>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="space-y-4">
-          <label>Email</label>
-          <Input
-            {...form.register("email")}
-            placeholder="seuemail@exemplo.com"
-          />
-        </div>
-        <div className="space-y-4">
-          <label>Senha</label>
-          <Input
-            type="password"
-            {...form.register("senha")}
-            placeholder="••••••••"
-          />
-        </div>
+    <div className="flex h-screen">
+      <div className="hidden md:flex w-1/2 bg-[#00008b] items-center justify-center p-8">
+        <Image
+          src={Logo}
+          alt="Logo Integre"
+          width={300}
+          height={300}
+          className="object-contain"
+        />
+      </div>
 
-        {error && (
-          <p className="text-red-600 text-sm text-center">
-            E-mail ou senha inválidos.
-          </p>
-        )}
+      <div className="w-full md:w-1/2 flex items-center justify-center bg-white px-6">
+        <div className="max-w-md w-full space-y-8">
+          <h2 className="text-3xl font-extrabold text-[#00008b] text-center">
+            Acesse sua conta
+          </h2>
 
-        <div className="flex justify-center">
-          <Button
-            type="submit"
-            className="w-[300px] font-semibold bg-[#00008b] text-white hover:bg-blue-800"
-            disabled={isLoading}
-          >
-            {isLoading ? "Entrando..." : "Entrar"}
-          </Button>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium mb-1">Email</label>
+              <Input
+                {...form.register("email")}
+                placeholder="seuemail@exemplo.com"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Senha</label>
+              <Input
+                type="password"
+                {...form.register("senha")}
+                placeholder="••••••••"
+              />
+            </div>
+
+            {error && (
+              <p className="text-red-600 text-sm text-center">
+                E-mail ou senha inválidos.
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full bg-[#00008b] text-white hover:bg-blue-800 font-semibold"
+              disabled={isLoading}
+            >
+              {isLoading ? "Entrando..." : "Entrar"}
+            </Button>
+
+            <div className="text-center text-sm text-gray-700">
+              <p>
+                Ainda não tem uma conta?{" "}
+                <Link href="/Aluno" className="text-blue-600 hover:underline">
+                  Clique aqui
+                </Link>
+              </p>
+              <p>
+                Conheça mais sobre o projeto{" "}
+                <Link href="/Aluno" className="text-blue-600 hover:underline">
+                  clicando aqui
+                </Link>
+                .
+              </p>
+            </div>
+          </form>
         </div>
-        <div className="text-center mt-4">
-          <p>
-            Ainda não tem uma conta?{" "}
-            <Link href="/Aluno" className="text-blue-600 hover:underline">
-              Clique aqui
-            </Link>
-          </p>
-          <p>
-            Conheça mais sobre nosso projeto{" "}
-            <Link href="/Aluno" className="text-blue-600 hover:underline">
-              clicando aqui
-            </Link>
-            .
-          </p>
-        </div>
-      </form>
+      </div>
     </div>
   );
 };
