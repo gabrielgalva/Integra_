@@ -131,7 +131,7 @@ const initialStudents = [
   },
 ];
 
-export default function Admin() {
+export default function Instituicao() {
   const [students, setStudents] = useState(initialStudents);
   const [selectedStudent, setSelectedStudent] = useState<
     (typeof initialStudents)[0] | null
