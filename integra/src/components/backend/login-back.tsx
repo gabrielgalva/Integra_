@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   Form,
   FormControl,
@@ -9,31 +9,24 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { useLoginBack } from "@/services/hooks/useLoginBack";
 
 const loginSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),
-  senha: z
-    .string()
-    .min(6, "A senha deve ter no mínimo 6 caracteres")
-    .regex(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/,
-      "A senha deve conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial"
-    ),
+  senha: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
 });
 
 type LoginData = z.infer<typeof loginSchema>;
-interface LoginProps {
-  redirectPath: string;
-}
-const Login: React.FC<LoginProps> = ({}) => {
+
+const LoginBack: React.FC = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+
   const form = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -41,29 +34,25 @@ const Login: React.FC<LoginProps> = ({}) => {
       senha: "",
     },
   });
-  const router = useRouter();
-  const { login, isLoading } = useLoginBack();
-  const onSubmit = async (data: LoginData) => {
-    try {
-      await login(data.email, data.senha); // Login bem-sucedido
-      router.push("/Backend/Curso"); // Redireciona apenas se o login der certo
-    } catch (err: unknown) {
-      console.error("Erro ao fazer login:", err);
 
-      // Verifica se o erro é uma instância de Error
-      if (err instanceof Error) {
-        alert(
-          err.message || "Erro ao fazer login. Verifique suas credenciais."
-        );
-      } else {
-        alert("Erro desconhecido. Tente novamente.");
-      }
-    }
+  const onSubmit = async (data: LoginData) => {
+    setIsLoading(true);
+
+    setTimeout(() => {
+      console.log("Login realizado:", data);
+      localStorage.setItem("authToken", "mock-token-backend");
+      localStorage.setItem("userArea", "Backend");
+
+      setIsLoading(false);
+      router.push("/Backend/Nextgen");
+    }, 1000);
   };
 
   return (
     <div className="max-w-md mx-auto mt-20 bg-white shadow-lg rounded-xl p-8">
-      <h2 className="text-2xl font-semibold mb-6 text-[#00008b]">Login</h2>
+      <h2 className="text-2xl font-semibold mb-6 text-[#00008b]">
+        Login Backend
+      </h2>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
@@ -95,8 +84,8 @@ const Login: React.FC<LoginProps> = ({}) => {
           <div className="flex justify-center">
             <Button
               type="submit"
-              className="w-[300px] font-semibold bg-[#00008b] text-white hover:bg-blue-800"
               disabled={isLoading}
+              className="w-[300px] font-semibold bg-[#00008b] text-white hover:bg-blue-800"
             >
               {isLoading ? "Entrando..." : "Entrar"}
             </Button>
@@ -107,4 +96,4 @@ const Login: React.FC<LoginProps> = ({}) => {
   );
 };
 
-export default Login;
+export default LoginBack;

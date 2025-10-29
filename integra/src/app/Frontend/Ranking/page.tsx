@@ -12,6 +12,7 @@ export default function RankingPage() {
     { href: "/Frontend/Curso", label: "Cursos" },
     { href: "/Frontend/Ranking", label: "Ranking" },
     { href: "/Frontend/Projetos", label: "Projetos" },
+    { href: "/Frontend/Vagas", label: "Vagas" },
   ];
 
   return (

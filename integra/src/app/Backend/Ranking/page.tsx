@@ -10,6 +10,7 @@ export default function Vagas() {
     { href: "/Backend/Curso", label: "Cursos" },
     { href: "/Backend/Ranking", label: "Ranking" },
     { href: "/Backend/Projetos", label: "Projetos" },
+    { href: "/Backend/Vagas", label: "Vagas" },
   ];
   return (
     <div>

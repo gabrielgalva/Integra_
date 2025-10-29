@@ -10,6 +10,7 @@ export default function Rankings() {
     { href: "/Database/Curso", label: "Cursos" },
     { href: "/Database/Ranking", label: "Ranking" },
     { href: "/Database/Projetos", label: "Projetos" },
+    { href: "/Database/Vagas", label: "Vagas" },
   ];
   return (
     <div>

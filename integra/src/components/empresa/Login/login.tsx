@@ -1,54 +1,39 @@
 "use client";
-import React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+import React, { useState } from "react";
+
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { useLoginCompany } from "@/services/hooks/useLoginCompany";
 
-const loginSchema = z.object({
-  email: z.string().email("Digite um e-mail válido"),
-  senha: z
-    .string()
-    .min(6, "A senha deve ter no mínimo 6 caracteres")
-    .regex(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/,
-      "A senha deve conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial"
-    ),
-});
-
-type LoginData = z.infer<typeof loginSchema>;
-
-const Login = () => {
-  const form = useForm<LoginData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      senha: "",
-    },
-  });
-
+const LoginCompany: React.FC = () => {
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const { login, isLoading, error } = useLoginCompany();
-  const onSubmit = async (data: LoginData) => {
-    try {
-      const redirectTo = await login(data.email, data.senha);
-      router.push(redirectTo);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (err) {
-      // tratar erro
-    }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    setTimeout(() => {
+      console.log("Login empresa:", { email, senha });
+      localStorage.setItem("authToken", "mock-token-company");
+      localStorage.setItem("userType", "Company");
+
+      setIsLoading(false);
+      router.push("/Company");
+    }, 1000);
   };
+
   return (
     <div className="max-w-md mx-auto mt-20 bg-white shadow-lg rounded-xl p-8">
       <h2 className="text-2xl font-semibold mb-6 text-[#00008b]">Login</h2>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-4">
           <label>Email</label>
           <Input
-            {...form.register("email")}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             placeholder="seuemail@exemplo.com"
           />
         </div>
@@ -56,16 +41,11 @@ const Login = () => {
           <label>Senha</label>
           <Input
             type="password"
-            {...form.register("senha")}
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
             placeholder="••••••••"
           />
         </div>
-
-        {error && (
-          <p className="text-red-600 text-sm text-center">
-            E-mail ou senha inválidos.
-          </p>
-        )}
 
         <div className="flex justify-center">
           <Button
@@ -81,4 +61,4 @@ const Login = () => {
   );
 };
 
-export default Login;
+export default LoginCompany;

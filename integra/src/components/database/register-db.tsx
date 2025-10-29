@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   Form,
   FormControl,
@@ -15,62 +15,45 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
-import { useCreateBD } from "@/services/hooks/createBD";
 
-const subscriptionSchema = z.object({
+const registerSchema = z.object({
+  nomeCompleto: z.string().min(3, "Nome deve ter no mínimo 3 caracteres"),
+  linkedin: z.string().url("Digite uma URL válida do LinkedIn"),
+  github: z.string().url("Digite uma URL válida do GitHub"),
+  matricula: z.string().min(1, "Matrícula é obrigatória"),
   email: z.string().email("Digite um e-mail válido"),
-  nomeCompleto: z.string().min(1, "Nome é obrigatório"),
-  linkedin: z.string().min(1, "Linkedin é obrigatório"),
-  github: z.string().min(1, "Github é obrigatório"),
-  matricula: z.string().min(1, "Matrícula é obrigatório"),
-  password: z
-    .string()
-    .min(6, "A senha deve ter no mínimo 6 caracteres")
-    .regex(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/,
-      "A senha deve conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial"
-    ),
+  password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
 });
 
-type SubscriptionData = z.infer<typeof subscriptionSchema>;
+type RegisterData = z.infer<typeof registerSchema>;
 
-interface RegisterProps {
-  redirectPath: string;
-}
+const RegisterDB: React.FC = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
-const Register: React.FC<RegisterProps> = ({}) => {
-  const form = useForm<SubscriptionData>({
-    resolver: zodResolver(subscriptionSchema),
+  const form = useForm<RegisterData>({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
-      email: "",
       nomeCompleto: "",
       linkedin: "",
       github: "",
       matricula: "",
+      email: "",
       password: "",
     },
   });
-  const { trigger } = useCreateBD();
 
-  const router = useRouter();
+  const onSubmit = async (data: RegisterData) => {
+    setIsLoading(true);
 
-  const onSubmit = async (data: SubscriptionData) => {
-    try {
-      const BDData = {
-        nomeCompleto: data.nomeCompleto,
-        email: data.email,
-        password: data.password,
-        matricula: data.matricula,
-        linkedin: data.linkedin,
-        github: data.github,
-      };
-      await trigger(BDData);
+    setTimeout(() => {
+      console.log("Registro criado:", data);
+      alert("Cadastro realizado com sucesso! Faça login para continuar.");
+      setIsLoading(false);
       router.push("/Database/Login");
-    } catch (error) {
-      console.error("Erro ao cadastrar aluno:", error);
-      alert("Erro ao cadastrar aluno. Tente novamente."); // Exibindo um alerta para o usuário
-    }
+    }, 1000);
   };
+
   return (
     <div className="max-w-4xl mx-auto mt-10 bg-white rounded-xl shadow-lg p-8">
       <h2 className="text-2xl font-bold mb-2 text-[#00008b]">Cadastre-se</h2>
@@ -175,8 +158,9 @@ const Register: React.FC<RegisterProps> = ({}) => {
             <Button
               type="submit"
               className="bg-[#00008b] text-white hover:bg-blue-800 w-100"
+              disabled={isLoading}
             >
-              Cadastre-se
+              {isLoading ? "Carregando..." : "Cadastre-se"}
             </Button>
           </div>
         </form>
@@ -185,4 +169,4 @@ const Register: React.FC<RegisterProps> = ({}) => {
   );
 };
 
-export default Register;
+export default RegisterDB;

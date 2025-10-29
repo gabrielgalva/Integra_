@@ -13,6 +13,7 @@ export default function Projeto() {
     { href: "/Backend/Curso", label: "Cursos" },
     { href: "/Backend/Ranking", label: "Ranking" },
     { href: "/Backend/Projetos", label: "Projetos" },
+    { href: "/Backend/Vagas", label: "Vagas" },
   ];
 
   const tabs = [

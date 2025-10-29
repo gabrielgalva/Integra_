@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { CircleUser } from "lucide-react";
 import Image from "next/image";
 import Logo from "@/assets/LogoI.png";
-import Brasao from "@/assets/Brasao.png"; // ✅ nova imagem
+import Brasao from "@/assets/Brasao.png";
+import SmartNotifications from "@/components/notifications/smart-notifications";
 
 interface LinkItem {
   href: string;
@@ -38,34 +39,38 @@ const Header: React.FC<HeaderProps> = ({ links = [], showAvatar = false }) => {
       <div className="absolute left-1/2 transform -translate-x-1/2">
         <Image
           src={Brasao}
-          alt="Brasão"
-          width={100}
-          height={100}
+          alt="Brasão Universidade"
+          width={40}
+          height={40}
           className="object-contain"
         />
       </div>
 
-      {/* Links e Avatar à direita */}
-      <div className="flex items-center gap-8">
-        <nav className="flex mr-4 items-center gap-6">
-          {links.map((link, index) => (
-            <Link key={index} href={link.href}>
-              <span
-                className={`cursor-pointer text-xl text-white pb-1 transition-all duration-200 ${
-                  pathname.toLowerCase() === link.href.toLowerCase()
-                    ? "border-b-2 border-white"
-                    : "hover:border-b-2 hover:border-gray-300"
+      {/* Navigation links e ações do usuário */}
+      <div className="flex items-center space-x-6">
+        {links.length > 0 && (
+          <nav className="flex space-x-6">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`text-white hover:text-blue-200 transition-colors font-medium ${
+                  pathname === link.href ? "text-blue-200" : ""
                 }`}
               >
                 {link.label}
-              </span>
-            </Link>
-          ))}
-        </nav>
+              </Link>
+            ))}
+          </nav>
+        )}
 
+        {/* Notificações inteligentes */}
+        {showAvatar && <SmartNotifications />}
+
+        {/* Avatar do usuário */}
         {showAvatar && (
-          <div className="w-10 h-10 flex items-center justify-center">
-            <CircleUser color="white" size={28} />
+          <div className="flex items-center">
+            <CircleUser className="w-8 h-8 text-white hover:text-blue-200 cursor-pointer transition-colors" />
           </div>
         )}
       </div>

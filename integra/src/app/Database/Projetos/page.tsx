@@ -11,6 +11,7 @@ export default function Projeto() {
     { href: "/Database/Curso", label: "Cursos" },
     { href: "/Database/Ranking", label: "Ranking" },
     { href: "/Database/Projetos", label: "Projetos" },
+    { href: "/Database/Vagas", label: "Vagas" },
   ];
 
   const tabs = [
