@@ -24,6 +24,11 @@ import {
 } from "../ui/select";
 import { Card, CardContent } from "../ui/card";
 import { User, Building, GraduationCap } from "lucide-react";
+import {
+  registerAluno,
+  registerEmpresa,
+  registerUniversidade,
+} from "@/services/auth";
 
 const registerSchema = z.object({
   tipoUsuario: z.enum(["aluno", "empresa", "universidade"], {
@@ -45,6 +50,7 @@ type RegisterData = z.infer<typeof registerSchema>;
 
 const RegisterUnificado: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const router = useRouter();
 
   const form = useForm<RegisterData>({
@@ -60,34 +66,58 @@ const RegisterUnificado: React.FC = () => {
 
   const onSubmit = async (data: RegisterData) => {
     setIsLoading(true);
+    setErrorMessage("");
 
-    setTimeout(() => {
-      console.log("Registro criado:", data);
+    try {
+      let result;
 
-      // Redireciona baseado no tipo de usuário
       switch (data.tipoUsuario) {
         case "aluno":
-          alert(
-            "Cadastro realizado com sucesso! Redirecionando para o login de aluno."
-          );
-          router.push("/Login?tipo=aluno");
+          result = await registerAluno({
+            nome: data.nome,
+            email: data.email,
+            password: data.password,
+            matricula: data.matricula,
+            especializacao: data.especializacao,
+            linkedIn: data.linkedin,
+            gitHub: data.github,
+          });
           break;
+
         case "empresa":
-          alert(
-            "Cadastro realizado com sucesso! Redirecionando para o login de empresa."
-          );
-          router.push("/Login?tipo=empresa");
+          result = await registerEmpresa({
+            nome: data.nome,
+            email: data.email,
+            password: data.password,
+            cnpj: data.cnpj,
+          });
           break;
+
         case "universidade":
-          alert(
-            "Cadastro realizado com sucesso! Redirecionando para o login de universidade."
-          );
-          router.push("/Login?tipo=universidade");
+          result = await registerUniversidade({
+            nome: data.nome,
+            email: data.email,
+            password: data.password,
+            nomeInstituicao: data.nomeInstituicao,
+          });
           break;
       }
 
+      if (result?.sucesso) {
+        // Cadastro realizado com sucesso
+        alert(result.mensagem);
+        router.push(`/Login?tipo=${data.tipoUsuario}`);
+      } else {
+        setErrorMessage(
+          result?.mensagem || "Erro ao realizar cadastro. Tente novamente."
+        );
+      }
+    } catch (error) {
+      console.error("Erro ao registrar:", error);
+      setErrorMessage("Erro ao conectar com o servidor. Tente novamente.");
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   const getTipoInfo = () => {
@@ -126,6 +156,13 @@ const RegisterUnificado: React.FC = () => {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          {/* Mensagem de erro */}
+          {errorMessage && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+              {errorMessage}
+            </div>
+          )}
+
           {/* Seleção do tipo de usuário */}
           <FormField
             control={form.control}

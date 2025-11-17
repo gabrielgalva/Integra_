@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "cAGMjyyrI44t1qSqXhKXxI8gNBCRjyOq1YLN2YhCVrQ=",
+  "Source": "IntegraAPI",
+  "BasePath": "_content/IntegraAPI",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

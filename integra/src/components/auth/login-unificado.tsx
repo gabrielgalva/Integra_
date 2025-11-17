@@ -15,9 +15,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "../ui/button";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { Card, CardContent } from "../ui/card";
 import { User, Building, GraduationCap, ArrowRight } from "lucide-react";
+import { login } from "@/services/auth";
 
 const loginSchema = z.object({
   tipoUsuario: z.enum(["aluno", "empresa", "universidade"], {
@@ -31,6 +38,7 @@ type LoginData = z.infer<typeof loginSchema>;
 
 const LoginUnificado: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -44,9 +52,12 @@ const LoginUnificado: React.FC = () => {
 
   // Detectar tipo do parâmetro URL
   useEffect(() => {
-    const tipoFromUrl = searchParams.get('tipo');
-    if (tipoFromUrl && ['aluno', 'empresa', 'universidade'].includes(tipoFromUrl)) {
-      form.setValue('tipoUsuario', tipoFromUrl as LoginData['tipoUsuario']);
+    const tipoFromUrl = searchParams.get("tipo");
+    if (
+      tipoFromUrl &&
+      ["aluno", "empresa", "universidade"].includes(tipoFromUrl)
+    ) {
+      form.setValue("tipoUsuario", tipoFromUrl as LoginData["tipoUsuario"]);
     }
   }, [searchParams, form]);
 
@@ -54,31 +65,45 @@ const LoginUnificado: React.FC = () => {
 
   const onSubmit = async (data: LoginData) => {
     setIsLoading(true);
+    setErrorMessage("");
 
-    setTimeout(() => {
-      console.log("Login realizado:", data);
-      
-      // Redireciona baseado no tipo de usuário
-      switch (data.tipoUsuario) {
-        case "aluno":
-          localStorage.setItem("authToken", "mock-token-aluno");
-          localStorage.setItem("userType", "aluno");
-          router.push("/Tecnologia/Curso");
-          break;
-        case "empresa":
-          localStorage.setItem("authToken", "mock-token-empresa");
-          localStorage.setItem("userType", "empresa");
-          router.push("/Company");
-          break;
-        case "universidade":
-          localStorage.setItem("authToken", "mock-token-universidade");
-          localStorage.setItem("userType", "universidade");
-          router.push("/University");
-          break;
+    try {
+      const result = await login({
+        email: data.email,
+        senha: data.senha,
+        tipoUsuario: data.tipoUsuario,
+      });
+
+      if (result.sucesso && result.token && result.usuario) {
+        // Salva os dados do usuário no localStorage
+        localStorage.setItem("authToken", result.token);
+        localStorage.setItem("userType", result.usuario.tipoUsuario);
+        localStorage.setItem("userId", result.usuario.id.toString());
+        localStorage.setItem("userName", result.usuario.nome);
+
+        // Redireciona baseado no tipo de usuário
+        switch (result.usuario.tipoUsuario) {
+          case "aluno":
+            router.push("/Tecnologia/Curso");
+            break;
+          case "empresa":
+            router.push("/Company");
+            break;
+          case "universidade":
+            router.push("/University");
+            break;
+        }
+      } else {
+        setErrorMessage(
+          result.mensagem || "Erro ao fazer login. Verifique suas credenciais."
+        );
       }
-      
+    } catch (error) {
+      console.error("Erro ao fazer login:", error);
+      setErrorMessage("Erro ao conectar com o servidor. Tente novamente.");
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   const getTipoInfo = () => {
@@ -88,21 +113,21 @@ const LoginUnificado: React.FC = () => {
           icon: <User className="w-6 h-6" />,
           title: "Portal do Estudante",
           description: "Acesse seus cursos, projetos e ranking",
-          redirectText: "Ir para área de cursos"
+          redirectText: "Ir para área de cursos",
         };
       case "empresa":
         return {
           icon: <Building className="w-6 h-6" />,
           title: "Portal da Empresa",
           description: "Busque talentos e gerencie vagas",
-          redirectText: "Ir para portal de talentos"
+          redirectText: "Ir para portal de talentos",
         };
       case "universidade":
         return {
           icon: <GraduationCap className="w-6 h-6" />,
           title: "Portal Acadêmico",
           description: "Gerencie cursos e acompanhe relatórios",
-          redirectText: "Ir para painel administrativo"
+          redirectText: "Ir para painel administrativo",
         };
       default:
         return null;
@@ -118,14 +143,26 @@ const LoginUnificado: React.FC = () => {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          {/* Mensagem de erro */}
+          {errorMessage && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+              {errorMessage}
+            </div>
+          )}
+
           {/* Seleção do tipo de usuário */}
           <FormField
             control={form.control}
             name="tipoUsuario"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-lg font-semibold">Tipo de Conta</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormLabel className="text-lg font-semibold">
+                  Tipo de Conta
+                </FormLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                >
                   <FormControl>
                     <SelectTrigger className="h-12">
                       <SelectValue placeholder="Selecione o tipo de conta" />
@@ -137,7 +174,9 @@ const LoginUnificado: React.FC = () => {
                         <User className="w-4 h-4" />
                         <div>
                           <div className="font-medium">Estudante</div>
-                          <div className="text-sm text-gray-500">Área de tecnologia</div>
+                          <div className="text-sm text-gray-500">
+                            Área de tecnologia
+                          </div>
                         </div>
                       </div>
                     </SelectItem>
@@ -146,7 +185,9 @@ const LoginUnificado: React.FC = () => {
                         <Building className="w-4 h-4" />
                         <div>
                           <div className="font-medium">Empresa</div>
-                          <div className="text-sm text-gray-500">Portal de talentos</div>
+                          <div className="text-sm text-gray-500">
+                            Portal de talentos
+                          </div>
                         </div>
                       </div>
                     </SelectItem>
@@ -155,7 +196,9 @@ const LoginUnificado: React.FC = () => {
                         <GraduationCap className="w-4 h-4" />
                         <div>
                           <div className="font-medium">Universidade</div>
-                          <div className="text-sm text-gray-500">Gestão acadêmica</div>
+                          <div className="text-sm text-gray-500">
+                            Gestão acadêmica
+                          </div>
                         </div>
                       </div>
                     </SelectItem>
@@ -172,9 +215,7 @@ const LoginUnificado: React.FC = () => {
               <CardContent className="pt-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="text-blue-600">
-                      {getTipoInfo()?.icon}
-                    </div>
+                    <div className="text-blue-600">{getTipoInfo()?.icon}</div>
                     <div>
                       <h4 className="font-semibold text-blue-900">
                         {getTipoInfo()?.title}
@@ -227,11 +268,17 @@ const LoginUnificado: React.FC = () => {
               className="bg-[#00008b] text-white hover:bg-blue-800 w-full h-12 text-lg font-semibold"
               disabled={isLoading || !tipoUsuario}
             >
-              {isLoading ? "Entrando..." : 
-               tipoUsuario ? `Entrar como ${
-                 tipoUsuario === 'aluno' ? 'Estudante' : 
-                 tipoUsuario === 'empresa' ? 'Empresa' : 'Universidade'
-               }` : "Entrar"}
+              {isLoading
+                ? "Entrando..."
+                : tipoUsuario
+                ? `Entrar como ${
+                    tipoUsuario === "aluno"
+                      ? "Estudante"
+                      : tipoUsuario === "empresa"
+                      ? "Empresa"
+                      : "Universidade"
+                  }`
+                : "Entrar"}
             </Button>
           </div>
 
