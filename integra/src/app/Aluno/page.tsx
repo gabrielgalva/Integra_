@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import Content from "@/components/aluno/about-project";
 import AreasEstudo from "@/components/aluno/areas-of-study";
 import Header from "@/components/header/header";
@@ -7,6 +8,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 export default function Aluno() {
+  const [activeTab, setActiveTab] = useState("sobre");
+
   const links = [
     { href: "/", label: "Inicio" },
     { href: "/Project", label: "Projeto" },
@@ -24,12 +27,36 @@ export default function Aluno() {
             </Button>
           </Link>
         </div>
-        <Content
-          setActiveTab={function (): void {
-            throw new Error("Function not implemented.");
-          }}
-        />
-        <AreasEstudo />
+
+        {/* Navegação por abas */}
+        <div className="mb-8">
+          <div className="flex space-x-4 border-b border-gray-200">
+            <button
+              onClick={() => setActiveTab("sobre")}
+              className={`px-4 py-2 font-medium text-sm transition-colors ${
+                activeTab === "sobre"
+                  ? "text-[#00008b] border-b-2 border-[#00008b]"
+                  : "text-gray-600 hover:text-[#00008b]"
+              }`}
+            >
+              Sobre o Projeto
+            </button>
+            <button
+              onClick={() => setActiveTab("areas")}
+              className={`px-4 py-2 font-medium text-sm transition-colors ${
+                activeTab === "areas"
+                  ? "text-[#00008b] border-b-2 border-[#00008b]"
+                  : "text-gray-600 hover:text-[#00008b]"
+              }`}
+            >
+              Áreas de Estudo
+            </button>
+          </div>
+        </div>
+
+        {/* Conteúdo das abas */}
+        {activeTab === "sobre" && <Content setActiveTab={setActiveTab} />}
+        {activeTab === "areas" && <AreasEstudo />}
 
         {/* Call to action para registro */}
         <div className="text-center mt-8 p-6 bg-blue-50 rounded-lg border border-blue-200">
