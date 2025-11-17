@@ -5,37 +5,82 @@ import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 const alunos = [
-  { ranking: "1", aluno: "Juliana", area: "Backend", projetos: 5 },
-  { ranking: "2", aluno: "Gabriel", area: "Frontend", projetos: 3 },
-  { ranking: "3", aluno: "Aline", area: "Backend", projetos: 7 },
-  { ranking: "4", aluno: "João", area: "Frontend", projetos: 2 },
-  { ranking: "5", aluno: "Carlos", area: "Backend", projetos: 4 },
-  { ranking: "6", aluno: "Marina", area: "Backend", projetos: 1 },
-  { ranking: "7", aluno: "Marcos", area: "Database", projetos: 6 },
+  {
+    ranking: "1",
+    aluno: "Juliana",
+    area: "Tecnologia",
+    especializacao: "Backend",
+    projetos: 5,
+  },
+  {
+    ranking: "2",
+    aluno: "Gabriel",
+    area: "Tecnologia",
+    especializacao: "Frontend",
+    projetos: 3,
+  },
+  {
+    ranking: "3",
+    aluno: "Aline",
+    area: "Tecnologia",
+    especializacao: "Backend",
+    projetos: 7,
+  },
+  {
+    ranking: "4",
+    aluno: "João",
+    area: "Tecnologia",
+    especializacao: "Frontend",
+    projetos: 2,
+  },
+  {
+    ranking: "5",
+    aluno: "Carlos",
+    area: "Tecnologia",
+    especializacao: "Backend",
+    projetos: 4,
+  },
+  {
+    ranking: "6",
+    aluno: "Marina",
+    area: "Tecnologia",
+    especializacao: "Backend",
+    projetos: 1,
+  },
+  {
+    ranking: "7",
+    aluno: "Marcos",
+    area: "Tecnologia",
+    especializacao: "Database",
+    projetos: 6,
+  },
 ];
 
-const areaColors: Record<string, string> = {
-  Backend: "bg-blue-100 text-blue-800",
-  Frontend: "bg-green-100 text-green-800",
-  Database: "bg-yellow-100 text-yellow-800",
+const especializacaoColors: Record<string, string> = {
+  Backend: "bg-green-100 text-green-800",
+  Frontend: "bg-blue-100 text-blue-800",
+  Database: "bg-purple-100 text-purple-800",
+  Fullstack: "bg-orange-100 text-orange-800",
 };
 
 const CompanyPage = () => {
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const [filterArea, setFilterArea] = useState("Todos");
+  const [filterEspecializacao, setFilterEspecializacao] = useState("Todas");
 
   const filteredAlunos = useMemo(() => {
     return alunos.filter((aluno) => {
-      const matchesArea = filterArea === "Todos" || aluno.area === filterArea;
+      const matchesEspecializacao =
+        filterEspecializacao === "Todas" ||
+        aluno.especializacao === filterEspecializacao;
       const matchesSearch =
         aluno.aluno.toLowerCase().includes(search.toLowerCase()) ||
         aluno.ranking.includes(search);
-      return matchesArea && matchesSearch;
+      return matchesEspecializacao && matchesSearch;
     });
-  }, [search, filterArea]);
+  }, [search, filterEspecializacao]);
 
-  const showFullList = search.trim() !== "" || filterArea !== "Todos";
+  const showFullList = search.trim() !== "" || filterEspecializacao !== "Todas";
 
   const top3 = showFullList ? [] : filteredAlunos.slice(0, 3);
   const others = showFullList ? filteredAlunos : filteredAlunos.slice(3);
@@ -48,8 +93,8 @@ const CompanyPage = () => {
         </h1>
         <p className="text-gray-700 text-lg mb-6">
           Confira abaixo o ranking atualizado dos melhores alunos da plataforma
-          Integra. Use os filtros para encontrar os talentos ideais para sua
-          empresa.
+          Integra. Todos são formados na área de Tecnologia com especializações
+          em Frontend, Backend e Database.
         </p>
 
         <div className="flex flex-col md:flex-row md:items-center md:space-x-6 space-y-4 md:space-y-0 mb-8">
@@ -63,13 +108,14 @@ const CompanyPage = () => {
 
           <select
             className="border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#00008b]"
-            value={filterArea}
-            onChange={(e) => setFilterArea(e.target.value)}
+            value={filterEspecializacao}
+            onChange={(e) => setFilterEspecializacao(e.target.value)}
           >
-            <option value="Todos">Todas as áreas</option>
-            <option value="Backend">Backend</option>
+            <option value="Todas">Todas as especializações</option>
             <option value="Frontend">Frontend</option>
+            <option value="Backend">Backend</option>
             <option value="Database">Database</option>
+            <option value="Fullstack">Fullstack</option>
           </select>
 
           <button
@@ -93,13 +139,17 @@ const CompanyPage = () => {
                 <h3 className="text-xl font-semibold text-[#00008b] mb-1">
                   {aluno.aluno}
                 </h3>
-                <span
-                  className={`px-3 py-1 rounded-full font-medium text-sm mb-2 ${
-                    areaColors[aluno.area] || "bg-gray-100 text-gray-800"
-                  }`}
-                >
-                  {aluno.area}
-                </span>
+                <div className="text-center mb-2">
+                  <div className="text-sm text-gray-600 mb-1">{aluno.area}</div>
+                  <span
+                    className={`px-3 py-1 rounded-full font-medium text-sm ${
+                      especializacaoColors[aluno.especializacao] ||
+                      "bg-gray-100 text-gray-800"
+                    }`}
+                  >
+                    {aluno.especializacao}
+                  </span>
+                </div>
                 <p className="text-gray-600">Projetos: {aluno.projetos}</p>
                 <button
                   onClick={() => router.push(`/Company/${aluno.ranking}`)}
@@ -119,6 +169,7 @@ const CompanyPage = () => {
                 <th className="py-3 px-4">Ranking</th>
                 <th className="py-3 px-4">Aluno</th>
                 <th className="py-3 px-4">Área</th>
+                <th className="py-3 px-4">Especialização</th>
                 <th className="py-3 px-4">Projetos</th>
                 <th className="py-3 px-4">Ações</th>
               </tr>
@@ -134,13 +185,15 @@ const CompanyPage = () => {
                       {aluno.ranking}
                     </td>
                     <td className="py-2 px-4">{aluno.aluno}</td>
+                    <td className="py-2 px-4">{aluno.area}</td>
                     <td className="py-2 px-4">
                       <span
                         className={`px-3 py-1 rounded-full font-medium text-sm ${
-                          areaColors[aluno.area] || "bg-gray-100 text-gray-800"
+                          especializacaoColors[aluno.especializacao] ||
+                          "bg-gray-100 text-gray-800"
                         }`}
                       >
-                        {aluno.area}
+                        {aluno.especializacao}
                       </span>
                     </td>
                     <td className="py-2 px-4">{aluno.projetos}</td>
@@ -156,7 +209,7 @@ const CompanyPage = () => {
               ) : (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="text-center py-4 text-gray-500 font-semibold"
                   >
                     Nenhum aluno encontrado.

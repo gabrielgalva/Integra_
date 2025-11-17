@@ -12,9 +12,10 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+
 import { useRouter } from "next/navigation";
+import { Input } from "../ui/input";
+import { Button } from "../ui/button";
 
 const loginSchema = z.object({
   email: z.string().email("Digite um e-mail válido"),

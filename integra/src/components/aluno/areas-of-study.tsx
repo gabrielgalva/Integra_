@@ -1,47 +1,35 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Backend from "@/assets/Backend.png";
-import Frontend from "@/assets/Frontend.png";
-import BD from "@/assets/DB.png";
+import TecnologiaImg from "@/assets/Frontend.png"; // Usando uma das imagens existentes
 
 const areas = [
   {
-    title: "Desenvolvimento Frontend",
-    path: "/Frontend",
-    image: Frontend,
-    description: "Interface do usuário com React, Next.js e design responsivo.",
-  },
-  {
-    title: "Desenvolvimento Backend",
-    path: "/Backend",
-    image: Backend,
+    title: "Curso de Tecnologia",
+    path: "/Tecnologia",
+    image: TecnologiaImg,
     description:
-      "Capacitação em APIs, banco de dados, lógica de negócio e .NET.",
-  },
-  {
-    title: "Banco de Dados",
-    path: "/Database",
-    image: BD,
-    description: "Modelagem, SQL, performance e segurança de dados.",
+      "Formação completa em Frontend, Backend e Banco de Dados integrados.",
   },
 ];
 
 const AreasEstudo = () => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-12">
+    <div className="grid grid-cols-1 md:grid-cols-1 gap-6 p-12 justify-center">
       {areas.map((area, index) => (
         <Link key={index} href={area.path}>
-          <div className="bg-white rounded-xl shadow p-4 text-center cursor-pointer hover:shadow-lg transition-shadow">
+          <div className="bg-white rounded-xl shadow p-4 text-center cursor-pointer hover:shadow-lg transition-shadow max-w-md mx-auto">
             <Image
               src={area.image}
               alt={area.title}
-              width={300}
+              width={400}
               height={200}
               className="rounded-md object-cover mx-auto mb-4"
             />
-            <h3 className="text-lg font-semibold mb-2">{area.title}</h3>
-            <p className="text-sm text-gray-600">{area.description}</p>
+            <h3 className="text-xl font-semibold text-[#00008b] mb-2">
+              {area.title}
+            </h3>
+            <p className="text-gray-600">{area.description}</p>
           </div>
         </Link>
       ))}
