@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,96 +30,82 @@ import {
 } from "@/components/ui/table";
 import { Plus, Edit, Trash2, Briefcase, MapPin } from "lucide-react";
 import { useForm } from "react-hook-form";
-
-interface JobPosting {
-  id: string;
-  title: string;
-  area: "Frontend" | "Backend" | "Database" | "Fullstack";
-  level: "Júnior" | "Pleno" | "Sênior";
-  location: string;
-  contractType: "CLT" | "PJ" | "Estágio" | "Freelance";
-  salary: {
-    min: number;
-    max: number;
-  };
-  description: string;
-  requirements: string[];
-  benefits: string[];
-  remote: boolean;
-  hybrid: boolean;
-  companyName: string;
-  applicants: number;
-  status: "Ativa" | "Pausada" | "Encerrada";
-  createdAt: Date;
-}
+import {
+  criarVaga,
+  atualizarVaga,
+  deletarVaga,
+  VagaDTO,
+  getMinhasVagas,
+} from "@/services/vagas";
 
 const JobManagementSystem: React.FC = () => {
-  const [jobs, setJobs] = useState<JobPosting[]>([
-    {
-      id: "1",
-      title: "Desenvolvedor React Jr",
-      area: "Frontend",
-      level: "Júnior",
-      location: "São Paulo, SP",
-      contractType: "CLT",
-      salary: { min: 3000, max: 5000 },
-      description: "Desenvolvimento de interfaces com React",
-      requirements: ["React", "JavaScript", "CSS"],
-      benefits: ["Vale alimentação", "Plano de saúde"],
-      remote: true,
-      hybrid: false,
-      companyName: "TechCorp",
-      applicants: 12,
-      status: "Ativa",
-      createdAt: new Date(),
-    },
-  ]);
-
+  const [jobs, setJobs] = useState<VagaDTO[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showJobForm, setShowJobForm] = useState(false);
-  const [editingJob, setEditingJob] = useState<JobPosting | null>(null);
+  const [editingJob, setEditingJob] = useState<VagaDTO | null>(null);
+
   interface JobFormData {
-    title: string;
-    area: string;
-    level: string;
-    location: string;
-    contractType: string;
-    salaryMin: string;
-    salaryMax: string;
-    description: string;
-    requirements: string;
-    benefits: string;
-    workMode: string;
+    titulo: string;
+    especializacao: string;
+    nivelExperiencia: string;
+    localizacao: string;
+    tipoContrato: string;
+    salarioMin: string;
+    salarioMax: string;
+    descricao: string;
+    requisitos: string;
+    beneficios: string;
+    modalidade: string;
   }
-  
+
   const { register, handleSubmit, reset, setValue } = useForm<JobFormData>();
-  
-  const onSubmit = (data: JobFormData) => {
-    const newJob: JobPosting = {
-      id: editingJob?.id || Date.now().toString(),
-      title: data.title,
-      area: data.area as "Frontend" | "Backend" | "Database" | "Fullstack",
-      level: data.level as "Júnior" | "Pleno" | "Sênior",
-      location: data.location,
-      contractType: data.contractType as "CLT" | "PJ" | "Estágio" | "Freelance",
-      salary: {
-        min: parseInt(data.salaryMin),
-        max: parseInt(data.salaryMax),
-      },
-      description: data.description,
-      requirements: data.requirements.split(",").map((r: string) => r.trim()),
-      benefits: data.benefits.split(",").map((b: string) => b.trim()),
-      remote: data.workMode === "remote",
-      hybrid: data.workMode === "hybrid",
-      companyName: "TechCorp", // Pegar do contexto da empresa logada
-      applicants: editingJob?.applicants || 0,
-      status: "Ativa",
-      createdAt: editingJob?.createdAt || new Date(),
+
+  useEffect(() => {
+    carregarVagas();
+  }, []);
+
+  async function carregarVagas() {
+    setLoading(true);
+    const empresaId = localStorage.getItem("userId");
+    if (empresaId) {
+      const dados = await getMinhasVagas(parseInt(empresaId));
+      setJobs(dados);
+    }
+    setLoading(false);
+  }
+
+  const onSubmit = async (data: JobFormData) => {
+    const empresaId = localStorage.getItem("userId");
+    if (!empresaId) {
+      alert("Você precisa estar logado");
+      return;
+    }
+
+    const vagaData = {
+      titulo: data.titulo,
+      descricao: data.descricao,
+      requisitos: data.requisitos,
+      beneficios: data.beneficios,
+      salarioMin: parseFloat(data.salarioMin),
+      salarioMax: parseFloat(data.salarioMax),
+      localizacao: data.localizacao,
+      tipoContrato: data.tipoContrato,
+      modalidade: data.modalidade,
+      especializacao: data.especializacao,
+      nivelExperiencia: data.nivelExperiencia,
+      empresaId: parseInt(empresaId),
     };
 
     if (editingJob) {
-      setJobs(jobs.map((j) => (j.id === editingJob.id ? newJob : j)));
+      const resultado = await atualizarVaga(editingJob.id, vagaData);
+      if (resultado) {
+        await carregarVagas();
+      }
     } else {
-      setJobs([...jobs, newJob]);
+      const resultado = await criarVaga(vagaData);
+      if (resultado) {
+        await carregarVagas();
+      }
     }
 
     handleCloseForm();
@@ -131,42 +117,33 @@ const JobManagementSystem: React.FC = () => {
     reset();
   };
 
-  const handleEdit = (job: JobPosting) => {
+  const handleEdit = (job: VagaDTO) => {
     setEditingJob(job);
-    setValue("title", job.title);
-    setValue("area", job.area);
-    setValue("level", job.level);
-    setValue("location", job.location);
-    setValue("contractType", job.contractType);
-    setValue("salaryMin", job.salary.min.toString());
-    setValue("salaryMax", job.salary.max.toString());
-    setValue("description", job.description);
-    setValue("requirements", job.requirements.join(", "));
-    setValue("benefits", job.benefits.join(", "));
-    setValue(
-      "workMode",
-      job.remote ? "remote" : job.hybrid ? "hybrid" : "onsite"
-    );
+    setValue("titulo", job.titulo);
+    setValue("especializacao", job.especializacao);
+    setValue("nivelExperiencia", job.nivelExperiencia);
+    setValue("localizacao", job.localizacao || "");
+    setValue("tipoContrato", job.tipoContrato);
+    setValue("salarioMin", job.salarioMin?.toString() || "");
+    setValue("salarioMax", job.salarioMax?.toString() || "");
+    setValue("descricao", job.descricao);
+    setValue("requisitos", job.requisitos || "");
+    setValue("beneficios", job.beneficios || "");
+    setValue("modalidade", job.modalidade);
     setShowJobForm(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: number) => {
     if (confirm("Tem certeza que deseja excluir esta vaga?")) {
-      setJobs(jobs.filter((j) => j.id !== id));
+      const resultado = await deletarVaga(id);
+      if (resultado) {
+        await carregarVagas();
+      }
     }
   };
 
-  const handleToggleStatus = (id: string) => {
-    setJobs(
-      jobs.map((j) =>
-        j.id === id
-          ? { ...j, status: j.status === "Ativa" ? "Pausada" : "Ativa" }
-          : j
-      )
-    );
-  };
-
-  const formatSalary = (value: number) => {
+  const formatSalary = (value?: number) => {
+    if (!value) return "A combinar";
     return new Intl.NumberFormat("pt-BR", {
       style: "currency",
       currency: "BRL",
@@ -174,14 +151,22 @@ const JobManagementSystem: React.FC = () => {
     }).format(value);
   };
 
-  const getStatusBadge = (status: JobPosting["status"]) => {
-    const styles = {
-      Ativa: "bg-green-100 text-green-800",
-      Pausada: "bg-yellow-100 text-yellow-800",
-      Encerrada: "bg-red-100 text-red-800",
-    };
-    return <Badge className={styles[status]}>{status}</Badge>;
+  const getStatusBadge = (status: string) => {
+    const ativo = status === "Ativa" || status === "ativa";
+    return ativo ? (
+      <Badge className="bg-green-100 text-green-800">Ativa</Badge>
+    ) : (
+      <Badge className="bg-red-100 text-red-800">Inativa</Badge>
+    );
   };
+
+  if (loading) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-gray-600">Carregando vagas...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -206,82 +191,96 @@ const JobManagementSystem: React.FC = () => {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Vaga</TableHead>
-                <TableHead>Área</TableHead>
-                <TableHead>Nível</TableHead>
-                <TableHead>Localização</TableHead>
-                <TableHead>Salário</TableHead>
-                <TableHead>Candidatos</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {jobs.map((job) => (
-                <TableRow key={job.id}>
-                  <TableCell>
-                    <div>
-                      <p className="font-medium">{job.title}</p>
-                      <p className="text-sm text-gray-500">
-                        {job.contractType}
-                      </p>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{job.area}</Badge>
-                  </TableCell>
-                  <TableCell>{job.level}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1 text-sm">
-                      <MapPin className="w-3 h-3" />
-                      {job.location}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-sm">
-                      {formatSalary(job.salary.min)} -{" "}
-                      {formatSalary(job.salary.max)}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      <Briefcase className="w-4 h-4 text-gray-500" />
-                      <span className="font-medium">{job.applicants}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>{getStatusBadge(job.status)}</TableCell>
-                  <TableCell>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleEdit(job)}
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleToggleStatus(job.id)}
-                      >
-                        {job.status === "Ativa" ? "Pausar" : "Ativar"}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDelete(job.id)}
-                      >
-                        <Trash2 className="w-4 h-4 text-red-600" />
-                      </Button>
-                    </div>
-                  </TableCell>
+          {jobs.length === 0 ? (
+            <div className="text-center py-12">
+              <Briefcase className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Nenhuma vaga cadastrada
+              </h3>
+              <p className="text-gray-600 mb-4">
+                Comece criando sua primeira vaga
+              </p>
+              <Button
+                onClick={() => setShowJobForm(true)}
+                className="bg-[#00008b] hover:bg-blue-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Cadastrar Vaga
+              </Button>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Vaga</TableHead>
+                  <TableHead>Área</TableHead>
+                  <TableHead>Nível</TableHead>
+                  <TableHead>Localização</TableHead>
+                  <TableHead>Salário</TableHead>
+                  <TableHead>Candidatos</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Ações</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {jobs.map((job) => (
+                  <TableRow key={job.id}>
+                    <TableCell>
+                      <div>
+                        <p className="font-medium">{job.titulo}</p>
+                        <p className="text-sm text-gray-500">
+                          {job.tipoContrato}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">{job.especializacao}</Badge>
+                    </TableCell>
+                    <TableCell>{job.nivelExperiencia}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1 text-sm">
+                        <MapPin className="w-3 h-3" />
+                        {job.localizacao}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm">
+                        {formatSalary(job.salarioMin)} -{" "}
+                        {formatSalary(job.salarioMax)}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <Briefcase className="w-4 h-4 text-gray-500" />
+                        <span className="font-medium">
+                          {job.totalCandidaturas || 0}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell>{getStatusBadge(job.status)}</TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEdit(job)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDelete(job.id)}
+                        >
+                          <Trash2 className="w-4 h-4 text-red-600" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
 
@@ -301,7 +300,7 @@ const JobManagementSystem: React.FC = () => {
                 Título da Vaga *
               </label>
               <Input
-                {...register("title", { required: true })}
+                {...register("titulo", { required: true })}
                 placeholder="Ex: Desenvolvedor React Júnior"
               />
             </div>
@@ -310,7 +309,9 @@ const JobManagementSystem: React.FC = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-sm font-medium mb-2 block">Área *</label>
-                <Select onValueChange={(value) => setValue("area", value)}>
+                <Select
+                  onValueChange={(value) => setValue("especializacao", value)}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione a área" />
                   </SelectTrigger>
@@ -327,7 +328,9 @@ const JobManagementSystem: React.FC = () => {
                 <label className="text-sm font-medium mb-2 block">
                   Nível *
                 </label>
-                <Select onValueChange={(value) => setValue("level", value)}>
+                <Select
+                  onValueChange={(value) => setValue("nivelExperiencia", value)}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione o nível" />
                   </SelectTrigger>
@@ -347,7 +350,7 @@ const JobManagementSystem: React.FC = () => {
                   Localização *
                 </label>
                 <Input
-                  {...register("location", { required: true })}
+                  {...register("localizacao", { required: true })}
                   placeholder="Ex: São Paulo, SP"
                 />
               </div>
@@ -357,7 +360,7 @@ const JobManagementSystem: React.FC = () => {
                   Tipo de Contrato *
                 </label>
                 <Select
-                  onValueChange={(value) => setValue("contractType", value)}
+                  onValueChange={(value) => setValue("tipoContrato", value)}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione" />
@@ -380,7 +383,7 @@ const JobManagementSystem: React.FC = () => {
                 </label>
                 <Input
                   type="number"
-                  {...register("salaryMin", { required: true })}
+                  {...register("salarioMin", { required: true })}
                   placeholder="3000"
                 />
               </div>
@@ -391,7 +394,7 @@ const JobManagementSystem: React.FC = () => {
                 </label>
                 <Input
                   type="number"
-                  {...register("salaryMax", { required: true })}
+                  {...register("salarioMax", { required: true })}
                   placeholder="5000"
                 />
               </div>
@@ -402,14 +405,14 @@ const JobManagementSystem: React.FC = () => {
               <label className="text-sm font-medium mb-2 block">
                 Modalidade de Trabalho *
               </label>
-              <Select onValueChange={(value) => setValue("workMode", value)}>
+              <Select onValueChange={(value) => setValue("modalidade", value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="remote">Remoto</SelectItem>
-                  <SelectItem value="hybrid">Híbrido</SelectItem>
-                  <SelectItem value="onsite">Presencial</SelectItem>
+                  <SelectItem value="Remoto">Remoto</SelectItem>
+                  <SelectItem value="Híbrido">Híbrido</SelectItem>
+                  <SelectItem value="Presencial">Presencial</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -420,7 +423,7 @@ const JobManagementSystem: React.FC = () => {
                 Descrição da Vaga *
               </label>
               <Textarea
-                {...register("description", { required: true })}
+                {...register("descricao", { required: true })}
                 placeholder="Descreva as responsabilidades e atividades do cargo..."
                 rows={4}
               />
@@ -432,7 +435,7 @@ const JobManagementSystem: React.FC = () => {
                 Requisitos (separados por vírgula) *
               </label>
               <Input
-                {...register("requirements", { required: true })}
+                {...register("requisitos", { required: true })}
                 placeholder="React, JavaScript, TypeScript, CSS"
               />
             </div>
@@ -443,7 +446,7 @@ const JobManagementSystem: React.FC = () => {
                 Benefícios (separados por vírgula) *
               </label>
               <Input
-                {...register("benefits", { required: true })}
+                {...register("beneficios", { required: true })}
                 placeholder="Vale alimentação, Plano de saúde, Home office"
               />
             </div>

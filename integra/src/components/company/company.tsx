@@ -1,227 +1,246 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { Eye } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Users,
+  Briefcase,
+  TrendingUp,
+  Award,
+  Calendar,
+  MapPin,
+} from "lucide-react";
+import { getDashboardEmpresa, DashboardEmpresaDTO } from "@/services/dashboard";
 
-const alunos = [
-  {
-    ranking: "1",
-    aluno: "Juliana",
-    area: "Tecnologia",
-    especializacao: "Backend",
-    projetos: 5,
-  },
-  {
-    ranking: "2",
-    aluno: "Gabriel",
-    area: "Tecnologia",
-    especializacao: "Frontend",
-    projetos: 3,
-  },
-  {
-    ranking: "3",
-    aluno: "Aline",
-    area: "Tecnologia",
-    especializacao: "Backend",
-    projetos: 7,
-  },
-  {
-    ranking: "4",
-    aluno: "João",
-    area: "Tecnologia",
-    especializacao: "Frontend",
-    projetos: 2,
-  },
-  {
-    ranking: "5",
-    aluno: "Carlos",
-    area: "Tecnologia",
-    especializacao: "Backend",
-    projetos: 4,
-  },
-  {
-    ranking: "6",
-    aluno: "Marina",
-    area: "Tecnologia",
-    especializacao: "Backend",
-    projetos: 1,
-  },
-  {
-    ranking: "7",
-    aluno: "Marcos",
-    area: "Tecnologia",
-    especializacao: "Database",
-    projetos: 6,
-  },
-];
+export default function CompanyPage() {
+  const [dashboard, setDashboard] = useState<DashboardEmpresaDTO | null>(null);
+  const [loading, setLoading] = useState(true);
 
-const especializacaoColors: Record<string, string> = {
-  Backend: "bg-green-100 text-green-800",
-  Frontend: "bg-blue-100 text-blue-800",
-  Database: "bg-purple-100 text-purple-800",
-  Fullstack: "bg-orange-100 text-orange-800",
-};
+  useEffect(() => {
+    carregarDashboard();
+  }, []);
 
-const CompanyPage = () => {
-  const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [filterEspecializacao, setFilterEspecializacao] = useState("Todas");
+  async function carregarDashboard() {
+    setLoading(true);
+    const empresaId = localStorage.getItem("userId");
 
-  const filteredAlunos = useMemo(() => {
-    return alunos.filter((aluno) => {
-      const matchesEspecializacao =
-        filterEspecializacao === "Todas" ||
-        aluno.especializacao === filterEspecializacao;
-      const matchesSearch =
-        aluno.aluno.toLowerCase().includes(search.toLowerCase()) ||
-        aluno.ranking.includes(search);
-      return matchesEspecializacao && matchesSearch;
-    });
-  }, [search, filterEspecializacao]);
+    if (empresaId) {
+      const dados = await getDashboardEmpresa(parseInt(empresaId));
+      setDashboard(dados);
+    }
+    setLoading(false);
+  }
 
-  const showFullList = search.trim() !== "" || filterEspecializacao !== "Todas";
+  if (loading) {
+    return (
+      <div className="p-6">
+        <div className="text-center py-12">
+          <p className="text-gray-600">Carregando dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
-  const top3 = showFullList ? [] : filteredAlunos.slice(0, 3);
-  const others = showFullList ? filteredAlunos : filteredAlunos.slice(3);
+  if (!dashboard) {
+    return (
+      <div className="p-6">
+        <div className="text-center py-12">
+          <p className="text-gray-600">Nenhum dado disponível</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start bg-white p-12 space-y-8">
-      <div className="w-full max-w-7xl">
-        <h1 className="text-4xl font-extrabold text-[#00008b] mb-2">
-          Ranking dos melhores alunos
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-[#00008b]">
+          Dashboard de Talentos
         </h1>
-        <p className="text-gray-700 text-lg mb-6">
-          Confira abaixo o ranking atualizado dos melhores alunos da plataforma
-          Integra. Todos são formados na área de Tecnologia com especializações
-          em Frontend, Backend e Database.
+        <p className="text-gray-600">
+          Gerencie suas vagas e encontre os melhores candidatos
         </p>
+      </div>
 
-        <div className="flex flex-col md:flex-row md:items-center md:space-x-6 space-y-4 md:space-y-0 mb-8">
-          <input
-            type="text"
-            placeholder="Pesquisar por nome ou ranking..."
-            className="border border-gray-300 rounded px-4 py-2 flex-grow focus:outline-none focus:ring-2 focus:ring-[#00008b]"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-
-          <select
-            className="border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#00008b]"
-            value={filterEspecializacao}
-            onChange={(e) => setFilterEspecializacao(e.target.value)}
-          >
-            <option value="Todas">Todas as especializações</option>
-            <option value="Frontend">Frontend</option>
-            <option value="Backend">Backend</option>
-            <option value="Database">Database</option>
-            <option value="Fullstack">Fullstack</option>
-          </select>
-
-          <button
-            className="bg-[#00008b] text-white px-4 py-2 rounded hover:bg-blue-900 transition"
-            onClick={() => alert("Funcionalidade de exportar em breve!")}
-          >
-            Exportar lista
-          </button>
-        </div>
-
-        {!showFullList && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-            {top3.map((aluno) => (
-              <div
-                key={aluno.ranking}
-                className="p-6 rounded-lg shadow-lg border border-gray-200 bg-white flex flex-col items-center"
-              >
-                <div className="w-24 h-24 rounded-full bg-[#00008b] flex items-center justify-center text-white text-3xl font-bold mb-4">
-                  {aluno.aluno.slice(0, 1)}
-                </div>
-                <h3 className="text-xl font-semibold text-[#00008b] mb-1">
-                  {aluno.aluno}
-                </h3>
-                <div className="text-center mb-2">
-                  <div className="text-sm text-gray-600 mb-1">{aluno.area}</div>
-                  <span
-                    className={`px-3 py-1 rounded-full font-medium text-sm ${
-                      especializacaoColors[aluno.especializacao] ||
-                      "bg-gray-100 text-gray-800"
-                    }`}
-                  >
-                    {aluno.especializacao}
-                  </span>
-                </div>
-                <p className="text-gray-600">Projetos: {aluno.projetos}</p>
-                <button
-                  onClick={() => router.push(`/Company/${aluno.ranking}`)}
-                  className="mt-4 text-[#00008b] hover:text-blue-700 font-semibold transition"
-                >
-                  Ver detalhes &rarr;
-                </button>
+      {/* Estatísticas Principais */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-blue-100 text-sm">Vagas Ativas</p>
+                <p className="text-3xl font-bold">{dashboard.vagasAtivas}</p>
               </div>
-            ))}
-          </div>
-        )}
+              <Briefcase className="w-12 h-12 opacity-80" />
+            </div>
+          </CardContent>
+        </Card>
 
-        <div className="overflow-x-auto border border-gray-200 rounded shadow">
-          <table className="w-full text-left">
-            <thead className="bg-[#00008b] text-white">
-              <tr>
-                <th className="py-3 px-4">Ranking</th>
-                <th className="py-3 px-4">Aluno</th>
-                <th className="py-3 px-4">Área</th>
-                <th className="py-3 px-4">Especialização</th>
-                <th className="py-3 px-4">Projetos</th>
-                <th className="py-3 px-4">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {others.length > 0 ? (
-                others.map((aluno, idx) => (
-                  <tr
-                    key={aluno.ranking}
-                    className={idx % 2 === 0 ? "bg-gray-50" : "bg-white"}
-                  >
-                    <td className="py-2 px-4 font-bold text-[#00008b]">
-                      {aluno.ranking}
-                    </td>
-                    <td className="py-2 px-4">{aluno.aluno}</td>
-                    <td className="py-2 px-4">{aluno.area}</td>
-                    <td className="py-2 px-4">
-                      <span
-                        className={`px-3 py-1 rounded-full font-medium text-sm ${
-                          especializacaoColors[aluno.especializacao] ||
-                          "bg-gray-100 text-gray-800"
-                        }`}
-                      >
-                        {aluno.especializacao}
-                      </span>
-                    </td>
-                    <td className="py-2 px-4">{aluno.projetos}</td>
-                    <td className="py-2 px-4">
-                      <Eye
-                        className="cursor-pointer text-[#00008b] hover:text-blue-600 transition"
-                        onClick={() => router.push(`/Company/${aluno.ranking}`)}
-                        size={20}
-                      />
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="text-center py-4 text-gray-500 font-semibold"
-                  >
-                    Nenhum aluno encontrado.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-green-100 text-sm">Total de Candidaturas</p>
+                <p className="text-3xl font-bold">
+                  {dashboard.totalCandidaturas}
+                </p>
+              </div>
+              <Users className="w-12 h-12 opacity-80" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-purple-100 text-sm">Candidatos Pendentes</p>
+                <p className="text-3xl font-bold">
+                  {dashboard.candidatosPendentes}
+                </p>
+              </div>
+              <TrendingUp className="w-12 h-12 opacity-80" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-orange-100 text-sm">Talentos Top</p>
+                <p className="text-3xl font-bold">
+                  {dashboard.melhoresCandidatos?.length || 0}
+                </p>
+              </div>
+              <Award className="w-12 h-12 opacity-80" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Vagas Recentes */}
+      <div>
+        <h2 className="text-2xl font-bold text-[#00008b] mb-4">
+          Vagas Mais Recentes
+        </h2>
+        <div className="grid gap-4">
+          {dashboard.vagasRecentes && dashboard.vagasRecentes.length > 0 ? (
+            dashboard.vagasRecentes.map((vaga) => (
+              <Card key={vaga.id} className="hover:shadow-lg transition-shadow">
+                <CardContent className="p-6">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                        {vaga.titulo}
+                      </h3>
+                      <div className="flex flex-wrap gap-3 text-sm text-gray-600 mb-3">
+                        <span className="flex items-center gap-1">
+                          <MapPin className="w-4 h-4" />
+                          {vaga.modalidade}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Briefcase className="w-4 h-4" />
+                          {vaga.nivelExperiencia}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-4 h-4" />
+                          {new Date(vaga.dataCriacao).toLocaleDateString(
+                            "pt-BR"
+                          )}
+                        </span>
+                      </div>
+                      <p className="text-gray-700 line-clamp-2 mb-3">
+                        {vaga.descricao}
+                      </p>
+                      <div className="flex gap-2">
+                        <Badge className="bg-blue-100 text-blue-800">
+                          {vaga.especializacao}
+                        </Badge>
+                        <Badge variant="outline">{vaga.tipoContrato}</Badge>
+                      </div>
+                    </div>
+                    <div className="text-right ml-4">
+                      <div className="text-sm text-gray-600">Candidatos</div>
+                      <div className="text-2xl font-bold text-[#00008b]">
+                        {vaga.totalCandidaturas}
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          ) : (
+            <Card>
+              <CardContent className="p-12 text-center">
+                <Briefcase className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Nenhuma vaga cadastrada
+                </h3>
+                <p className="text-gray-600">
+                  Comece criando sua primeira vaga na aba &quot;Gerenciar
+                  Vagas&quot;
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      {/* Top Candidatos */}
+      <div>
+        <h2 className="text-2xl font-bold text-[#00008b] mb-4">
+          Melhores Candidatos
+        </h2>
+        <div className="grid gap-4">
+          {dashboard.melhoresCandidatos &&
+          dashboard.melhoresCandidatos.length > 0 ? (
+            dashboard.melhoresCandidatos.map((candidato) => (
+              <Card
+                key={candidato.id}
+                className="hover:shadow-lg transition-shadow"
+              >
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900">
+                        {candidato.nome}
+                      </h3>
+                      {candidato.especializacao && (
+                        <Badge className="mt-2 bg-purple-100 text-purple-800">
+                          {candidato.especializacao}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <Award className="w-5 h-5 text-yellow-500 mb-1" />
+                      <div className="text-lg font-bold text-[#00008b]">
+                        {candidato.pontuacao}
+                      </div>
+                      <div className="text-xs text-gray-500">pontos</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          ) : (
+            <Card>
+              <CardContent className="p-12 text-center">
+                <Award className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Nenhum candidato disponível
+                </h3>
+                <p className="text-gray-600">
+                  Os melhores candidatos aparecerão aqui quando houver
+                  candidaturas
+                </p>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>
   );
-};
-
-export default CompanyPage;
+}

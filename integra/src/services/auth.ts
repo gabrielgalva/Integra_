@@ -1,6 +1,5 @@
 // API Configuration
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/Auth";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export interface LoginRequest {
   email: string;
@@ -57,7 +56,7 @@ export interface RegisterResponse {
 // Login
 export async function login(data: LoginRequest): Promise<LoginResponse> {
   try {
-    const response = await fetch(`${API_URL}/Login`, {
+    const response = await fetch(`${API_URL}/Auth/Login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -81,7 +80,7 @@ export async function registerAluno(
   data: RegisterAlunoRequest
 ): Promise<RegisterResponse> {
   try {
-    const response = await fetch(`${API_URL}/Register/Aluno`, {
+    const response = await fetch(`${API_URL}/Auth/Register/Aluno`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -105,7 +104,7 @@ export async function registerEmpresa(
   data: RegisterEmpresaRequest
 ): Promise<RegisterResponse> {
   try {
-    const response = await fetch(`${API_URL}/Register/Empresa`, {
+    const response = await fetch(`${API_URL}/Auth/Register/Empresa`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -129,7 +128,7 @@ export async function registerUniversidade(
   data: RegisterUniversidadeRequest
 ): Promise<RegisterResponse> {
   try {
-    const response = await fetch(`${API_URL}/Register/Universidade`, {
+    const response = await fetch(`${API_URL}/Auth/Register/Universidade`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

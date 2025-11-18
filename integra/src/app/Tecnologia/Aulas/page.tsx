@@ -1,174 +1,25 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import Header from "@/components/header/header";
-
 import { Button } from "@/components/ui/button";
 import { Undo2 } from "lucide-react";
 import Link from "next/link";
-import VideoPlayer from "@/components/shared/video-player";
-import VideoList from "@/components/shared/video-list";
-import CourseInfo from "@/components/shared/course-info";
-
-interface Video {
-  id: string;
-  title: string;
-  duration: string;
-  description: string;
-  videoUrl: string;
-  completed: boolean;
-  locked: boolean;
-  order: number;
-}
-
-const videosData = {
-  Frontend: [
-    {
-      id: "1",
-      title: "Introdução ao React - Fundamentos",
-      duration: "15:30",
-      description: "Aprenda os conceitos fundamentais do React",
-      videoUrl:
-        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      completed: true,
-      locked: false,
-      order: 1,
-    },
-    {
-      id: "2",
-      title: "Componentes e Props",
-      duration: "22:45",
-      description: "Entenda como criar e usar componentes",
-      videoUrl:
-        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-      completed: false,
-      locked: false,
-      order: 2,
-    },
-  ],
-  Backend: [
-    {
-      id: "1",
-      title: "Introdução ao Node.js e Express",
-      duration: "18:20",
-      description: "Fundamentos do desenvolvimento backend com Node.js",
-      videoUrl:
-        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      completed: true,
-      locked: false,
-      order: 1,
-    },
-    {
-      id: "2",
-      title: "Criando sua primeira API REST",
-      duration: "25:15",
-      description: "Aprenda a criar endpoints RESTful",
-      videoUrl:
-        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-      completed: false,
-      locked: false,
-      order: 2,
-    },
-  ],
-  Database: [
-    {
-      id: "1",
-      title: "Fundamentos de Banco de Dados",
-      duration: "20:15",
-      description:
-        "Conceitos básicos de bancos de dados relacionais e não-relacionais",
-      videoUrl:
-        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      completed: true,
-      locked: false,
-      order: 1,
-    },
-    {
-      id: "2",
-      title: "SQL Essencial - Consultas Básicas",
-      duration: "24:30",
-      description: "SELECT, WHERE, JOIN e operações fundamentais",
-      videoUrl:
-        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-      completed: false,
-      locked: false,
-      order: 2,
-    },
-  ],
-};
-
-const courseData = {
-  Frontend: {
-    title: "Desenvolvimento Frontend Completo",
-    level: "Intermediário" as const,
-    description:
-      "Domine React, Next.js e as tecnologias mais modernas do frontend. Aprenda a criar interfaces responsivas, interativas e performáticas.",
-    resources: [
-      {
-        id: "1",
-        title: "Guia Completo React",
-        type: "pdf" as const,
-        size: "2.8 MB",
-        downloadUrl: "#",
-      },
-    ],
-    learningGoals: [
-      "Criar componentes React modernos",
-      "Implementar roteamento com Next.js",
-      "Desenvolver interfaces responsivas",
-    ],
-  },
-  Backend: {
-    title: "Desenvolvimento Backend Completo",
-    level: "Intermediário" as const,
-    description:
-      "Aprenda a desenvolver APIs robustas e escaláveis com Node.js e Express. Domine os conceitos fundamentais de backend, autenticação, bancos de dados e deploy.",
-    resources: [
-      {
-        id: "1",
-        title: "Apostila - Node.js Completo",
-        type: "pdf" as const,
-        size: "3.2 MB",
-        downloadUrl: "#",
-      },
-    ],
-    learningGoals: [
-      "Criar APIs RESTful profissionais",
-      "Implementar autenticação com JWT",
-      "Trabalhar com bancos de dados",
-    ],
-  },
-  Database: {
-    title: "Banco de Dados Completo",
-    level: "Intermediário" as const,
-    description:
-      "Domine bancos de dados relacionais e não-relacionais. Aprenda SQL, modelagem de dados, otimização de queries e as melhores práticas.",
-    resources: [
-      {
-        id: "1",
-        title: "Guia Completo SQL",
-        type: "pdf" as const,
-        size: "4.1 MB",
-        downloadUrl: "#",
-      },
-    ],
-    learningGoals: [
-      "Modelar bancos de dados eficientes",
-      "Dominar SQL e consultas complexas",
-      "Otimizar performance de queries",
-    ],
-  },
-};
+import { getCursos, inscreverCurso, CursoDTO } from "@/services/cursos";
+import Image from "next/image";
+import { Card } from "@/components/ui/card";
 
 function AulasContent() {
   const searchParams = useSearchParams();
-  const area =
-    (searchParams.get("area") as keyof typeof videosData) || "Frontend";
+  const area = searchParams.get("area") || "Frontend";
 
-  const [videos, setVideos] = useState<Video[]>(videosData[area] || []);
-  const [currentVideo, setCurrentVideo] = useState<Video | null>(null);
-  const course = courseData[area];
+  const [cursos, setCursos] = useState<CursoDTO[]>([]);
+  const [cursoSelecionado, setCursoSelecionado] = useState<CursoDTO | null>(
+    null
+  );
+  const [loading, setLoading] = useState(true);
+  const [inscrevendo, setInscrevendo] = useState(false);
 
   const links = [
     { href: "/Tecnologia/Curso", label: "Cursos" },
@@ -177,30 +28,35 @@ function AulasContent() {
     { href: "/Tecnologia/Vagas", label: "Vagas" },
   ];
 
-  useEffect(() => {
-    setVideos(videosData[area] || []);
-    setCurrentVideo(null);
+  const carregarCursos = useCallback(async () => {
+    setLoading(true);
+    const dados = await getCursos(area);
+    setCursos(dados);
+    if (dados.length > 0) {
+      setCursoSelecionado(dados[0]);
+    }
+    setLoading(false);
   }, [area]);
 
   useEffect(() => {
-    if (videos.length > 0 && !currentVideo) {
-      setCurrentVideo(videos[0]);
-    }
-  }, [videos, currentVideo]);
+    carregarCursos();
+  }, [carregarCursos]);
 
-  const handleVideoSelect = (video: Video) => {
-    if (!video.locked) {
-      setCurrentVideo(video);
+  async function handleInscrever(cursoId: number) {
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+      alert("Você precisa estar logado para se inscrever");
+      return;
     }
-  };
 
-  const markAsCompleted = (videoId: string) => {
-    setVideos((prev) =>
-      prev.map((video) =>
-        video.id === videoId ? { ...video, completed: true } : video
-      )
-    );
-  };
+    setInscrevendo(true);
+    const resultado = await inscreverCurso(cursoId, parseInt(userId));
+
+    if (resultado.mensagem) {
+      alert(resultado.mensagem);
+    }
+    setInscrevendo(false);
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -216,31 +72,139 @@ function AulasContent() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Player de Vídeo */}
-          <div className="lg:col-span-2">
-            {currentVideo && (
-              <VideoPlayer
-                video={currentVideo}
-                onComplete={() => markAsCompleted(currentVideo.id)}
-              />
-            )}
+        {loading ? (
+          <div className="text-center py-12">
+            <p className="text-gray-600">Carregando cursos de {area}...</p>
           </div>
-
-          {/* Lista de Vídeos */}
-          <div>
-            <VideoList
-              videos={videos}
-              currentVideo={currentVideo}
-              onVideoSelect={handleVideoSelect}
-            />
+        ) : cursos.length === 0 ? (
+          <div className="text-center py-12">
+            <Card className="p-8 max-w-md mx-auto">
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Nenhum curso disponível
+              </h3>
+              <p className="text-gray-600 mb-4">
+                Ainda não temos cursos de {area} cadastrados.
+              </p>
+              <p className="text-sm text-gray-500">
+                Em breve novos cursos serão adicionados!
+              </p>
+            </Card>
           </div>
-        </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Lista de Cursos */}
+            <div className="lg:col-span-1 space-y-4">
+              <h2 className="text-2xl font-bold text-[#00008b] mb-4">
+                Cursos de {area}
+              </h2>
+              {cursos.map((curso) => (
+                <Card
+                  key={curso.id}
+                  className={`p-4 cursor-pointer transition-all ${
+                    cursoSelecionado?.id === curso.id
+                      ? "border-2 border-[#00008b] bg-blue-50"
+                      : "hover:shadow-lg"
+                  }`}
+                  onClick={() => setCursoSelecionado(curso)}
+                >
+                  <h3 className="font-semibold text-gray-900 mb-2">
+                    {curso.titulo}
+                  </h3>
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <span>📚 {curso.totalAulas} aulas</span>
+                    <span>•</span>
+                    <span>⏱️ {curso.cargaHoraria}h</span>
+                  </div>
+                  <div className="mt-2">
+                    <span className="text-xs bg-gray-100 px-2 py-1 rounded">
+                      {curso.nivel}
+                    </span>
+                  </div>
+                </Card>
+              ))}
+            </div>
 
-        {/* Informações do Curso */}
-        <div className="mt-8">
-          <CourseInfo course={course} />
-        </div>
+            {/* Detalhes do Curso */}
+            <div className="lg:col-span-2">
+              {cursoSelecionado && (
+                <Card className="p-6">
+                  {cursoSelecionado.imagemUrl && (
+                    <Image
+                      src={cursoSelecionado.imagemUrl}
+                      alt={cursoSelecionado.titulo}
+                      width={800}
+                      height={256}
+                      className="w-full h-64 object-cover rounded-lg mb-6"
+                    />
+                  )}
+
+                  <h1 className="text-3xl font-bold text-[#00008b] mb-4">
+                    {cursoSelecionado.titulo}
+                  </h1>
+
+                  <div className="flex flex-wrap gap-4 mb-6 text-sm text-gray-600">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">Nível:</span>
+                      <span>{cursoSelecionado.nivel}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">Especialização:</span>
+                      <span>{cursoSelecionado.especializacao}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">Carga Horária:</span>
+                      <span>{cursoSelecionado.cargaHoraria} horas</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">Pontuação:</span>
+                      <span>{cursoSelecionado.pontuacaoMaxima} pontos</span>
+                    </div>
+                  </div>
+
+                  <p className="text-gray-700 mb-6 leading-relaxed">
+                    {cursoSelecionado.descricao}
+                  </p>
+
+                  <div className="bg-blue-50 p-4 rounded-lg mb-6">
+                    <h3 className="font-semibold text-gray-900 mb-2">
+                      O que você vai aprender:
+                    </h3>
+                    <ul className="space-y-2 text-gray-700">
+                      <li>
+                        ✓ {cursoSelecionado.totalAulas} aulas práticas e
+                        teóricas
+                      </li>
+                      <li>
+                        ✓ {cursoSelecionado.cargaHoraria}h de conteúdo de alta
+                        qualidade
+                      </li>
+                      <li>
+                        ✓ Ganhe {cursoSelecionado.pontuacaoMaxima} pontos ao
+                        concluir
+                      </li>
+                      <li>✓ Certificado de conclusão</li>
+                    </ul>
+                  </div>
+
+                  <Button
+                    className="w-full bg-[#00008b] text-white hover:bg-blue-800 py-6 text-lg"
+                    onClick={() => handleInscrever(cursoSelecionado.id)}
+                    disabled={inscrevendo}
+                  >
+                    {inscrevendo ? "Inscrevendo..." : "Inscrever-se no Curso"}
+                  </Button>
+
+                  {cursoSelecionado.alunosInscritos !== undefined && (
+                    <p className="text-center text-sm text-gray-500 mt-4">
+                      {cursoSelecionado.alunosInscritos} alunos já se
+                      inscreveram
+                    </p>
+                  )}
+                </Card>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

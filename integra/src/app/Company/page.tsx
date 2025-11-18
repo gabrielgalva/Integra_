@@ -5,8 +5,8 @@ import Header from "@/components/header/header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-import CompanyPage from "@/components/company/company";
 import JobManagementSystem from "@/components/company/job-management";
+import CompanyPage from "@/components/company/company";
 
 import { Building, Users, Briefcase, BarChart3 } from "lucide-react";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Trophy, Medal, Award, Filter } from "lucide-react";
 import {
@@ -10,83 +10,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getRanking, AlunoTopRankingDTO } from "@/services/dashboard";
 
 interface RankingTableProps {
   onBackClick: () => void;
 }
-
-const estudantesData = [
-  {
-    ranking: "1",
-    aluno: "Juliana Camilo",
-    especializacao: "Backend",
-    projetos: 8,
-    pontuacao: 950,
-  },
-  {
-    ranking: "2",
-    aluno: "Gabriel Santos",
-    especializacao: "Frontend",
-    projetos: 7,
-    pontuacao: 920,
-  },
-  {
-    ranking: "3",
-    aluno: "Aline Souza",
-    especializacao: "Database",
-    projetos: 6,
-    pontuacao: 890,
-  },
-  {
-    ranking: "4",
-    aluno: "João Silva",
-    especializacao: "Frontend",
-    projetos: 6,
-    pontuacao: 870,
-  },
-  {
-    ranking: "5",
-    aluno: "Carlos Pereira",
-    especializacao: "Backend",
-    projetos: 5,
-    pontuacao: 850,
-  },
-  {
-    ranking: "6",
-    aluno: "Marina Costa",
-    especializacao: "Database",
-    projetos: 5,
-    pontuacao: 830,
-  },
-  {
-    ranking: "7",
-    aluno: "Marcos Lima",
-    especializacao: "Frontend",
-    projetos: 4,
-    pontuacao: 810,
-  },
-  {
-    ranking: "8",
-    aluno: "Ana Paula",
-    especializacao: "Backend",
-    projetos: 4,
-    pontuacao: 790,
-  },
-  {
-    ranking: "9",
-    aluno: "Rafael Oliveira",
-    especializacao: "Database",
-    projetos: 3,
-    pontuacao: 770,
-  },
-  {
-    ranking: "10",
-    aluno: "Fernanda Rocha",
-    especializacao: "Frontend",
-    projetos: 3,
-    pontuacao: 750,
-  },
-];
 
 const especializacaoColors: Record<string, string> = {
   Frontend: "bg-blue-100 text-blue-800",
@@ -97,21 +25,37 @@ const especializacaoColors: Record<string, string> = {
 const RankingTable: React.FC<RankingTableProps> = ({ onBackClick }) => {
   const [filtroEspecializacao, setFiltroEspecializacao] =
     useState<string>("Todas");
+  const [estudantes, setEstudantes] = useState<AlunoTopRankingDTO[]>([]);
+  const [minhaPosicao, setMinhaPosicao] = useState<AlunoTopRankingDTO | null>(
+    null
+  );
+  const [loading, setLoading] = useState(true);
+  const carregarRanking = React.useCallback(async () => {
+    setLoading(true);
+    const userId = localStorage.getItem("userId");
+    const dados = await getRanking(
+      userId ? parseInt(userId) : undefined,
+      filtroEspecializacao !== "Todas" ? filtroEspecializacao : undefined
+    );
 
-  const estudantesFiltrados =
-    filtroEspecializacao === "Todas"
-      ? estudantesData
-      : estudantesData.filter(
-          (estudante) => estudante.especializacao === filtroEspecializacao
-        );
+    if (dados) {
+      setEstudantes(dados.ranking);
+      setMinhaPosicao(dados.minhaPosicao || null);
+    }
+    setLoading(false);
+  }, [filtroEspecializacao]);
 
-  const getRankingIcon = (posicao: string) => {
+  useEffect(() => {
+    carregarRanking();
+  }, [carregarRanking]);
+
+  const getRankingIcon = (posicao: number) => {
     switch (posicao) {
-      case "1":
+      case 1:
         return <Trophy className="w-6 h-6 text-yellow-500" />;
-      case "2":
+      case 2:
         return <Medal className="w-6 h-6 text-gray-400" />;
-      case "3":
+      case 3:
         return <Award className="w-6 h-6 text-amber-600" />;
       default:
         return (
@@ -158,6 +102,22 @@ const RankingTable: React.FC<RankingTableProps> = ({ onBackClick }) => {
         </div>
       </div>
 
+      {/* Minha Posição */}
+      {minhaPosicao && (
+        <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg p-4 mb-6 shadow-lg">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm opacity-90">Sua Posição no Ranking</p>
+              <p className="text-3xl font-bold">#{minhaPosicao.posicao}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm opacity-90">Sua Pontuação</p>
+              <p className="text-3xl font-bold">{minhaPosicao.pontuacao}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="bg-white rounded-lg shadow-lg overflow-hidden">
         <div className="bg-[#00008b] text-white p-4">
           <h2 className="text-2xl font-bold text-center">
@@ -165,69 +125,81 @@ const RankingTable: React.FC<RankingTableProps> = ({ onBackClick }) => {
           </h2>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                  Posição
-                </th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                  Estudante
-                </th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                  Especialização
-                </th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                  Projetos
-                </th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                  Pontuação
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {estudantesFiltrados.map((estudante, index) => (
-                <tr
-                  key={index}
-                  className={`hover:bg-gray-50 transition-colors ${
-                    index < 3
-                      ? "bg-gradient-to-r from-yellow-50 to-transparent"
-                      : ""
-                  }`}
-                >
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      {getRankingIcon(estudante.ranking)}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">
-                      {estudante.aluno}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span
-                      className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${
-                        especializacaoColors[estudante.especializacao]
-                      }`}
-                    >
-                      {estudante.especializacao}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {estudante.projetos}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-bold text-[#00008b]">
-                      {estudante.pontuacao}
-                    </div>
-                  </td>
+        {loading ? (
+          <div className="text-center py-12">
+            <p className="text-gray-600">Carregando ranking...</p>
+          </div>
+        ) : estudantes.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-gray-500">Nenhum aluno encontrado no ranking.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                    Posição
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                    Estudante
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                    Especialização
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                    Pontuação
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {estudantes.map((estudante) => (
+                  <tr
+                    key={estudante.id}
+                    className={`hover:bg-gray-50 transition-colors ${
+                      estudante.posicao <= 3
+                        ? "bg-gradient-to-r from-yellow-50 to-transparent"
+                        : ""
+                    } ${minhaPosicao?.id === estudante.id ? "bg-blue-50" : ""}`}
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        {getRankingIcon(estudante.posicao)}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-gray-900">
+                        {estudante.nome}
+                        {minhaPosicao?.id === estudante.id && (
+                          <span className="ml-2 text-xs bg-blue-500 text-white px-2 py-1 rounded">
+                            Você
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {estudante.especializacao && (
+                        <span
+                          className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${
+                            especializacaoColors[estudante.especializacao] ||
+                            "bg-gray-100 text-gray-800"
+                          }`}
+                        >
+                          {estudante.especializacao}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-bold text-[#00008b]">
+                        {estudante.pontuacao}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

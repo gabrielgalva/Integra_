@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -37,15 +37,19 @@ import {
   AlertTriangle,
   CheckCircle,
 } from "lucide-react";
+import {
+  getDashboardUniversidade,
+  DashboardUniversidadeDTO,
+} from "@/services/dashboard";
 
-interface StudentStats {
+/* interface StudentStats {
   totalStudents: number;
   activeStudents: number;
   graduatedStudents: number;
   employedStudents: number;
   averageGrade: number;
   completionRate: number;
-}
+} */
 
 interface AreaPerformance {
   area: string;
@@ -72,16 +76,33 @@ interface JobPlacement {
 const UniversityDashboard: React.FC = () => {
   const [timeframe, setTimeframe] = useState("6months");
   const [selectedArea, setSelectedArea] = useState("all");
+  const [dashboardData, setDashboardData] =
+    useState<DashboardUniversidadeDTO | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Mock data
-  const studentStats: StudentStats = {
-    totalStudents: 1247,
-    activeStudents: 892,
-    graduatedStudents: 355,
-    employedStudents: 287,
+  useEffect(() => {
+    carregarDashboard();
+  }, []);
+
+  async function carregarDashboard() {
+    setLoading(true);
+    const userId = localStorage.getItem("userId");
+    if (userId) {
+      const dados = await getDashboardUniversidade(parseInt(userId));
+      setDashboardData(dados);
+    }
+    setLoading(false);
+  }
+
+  // Mock data (manter para fallback)
+  /*  const studentStats: StudentStats = {
+    totalStudents: dashboardData?.totalAlunos || 1247,
+    activeStudents: Math.round((dashboardData?.totalAlunos || 1247) * 0.715),
+    graduatedStudents: Math.round((dashboardData?.totalAlunos || 1247) * 0.285),
+    employedStudents: Math.round((dashboardData?.totalAlunos || 1247) * 0.23),
     averageGrade: 8.4,
-    completionRate: 78.5,
-  };
+    completionRate: dashboardData?.taxaEmpregabilidade || 78.5,
+  }; */
 
   const areaPerformance: AreaPerformance[] = [
     {
@@ -170,9 +191,17 @@ const UniversityDashboard: React.FC = () => {
     }).format(value);
   };
 
-  const getGrowthPercentage = (current: number, previous: number) => {
+  /* const getGrowthPercentage = (current: number, previous: number) => {
     return (((current - previous) / previous) * 100).toFixed(1);
-  };
+  }; */
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p className="text-gray-600">Carregando dashboard...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 p-6">
@@ -183,7 +212,8 @@ const UniversityDashboard: React.FC = () => {
             Dashboard da Universidade
           </h1>
           <p className="text-gray-600 mt-1">
-            Acompanhe o desempenho e estatísticas dos alunos
+            {dashboardData?.nomeUniversidade ||
+              "Acompanhe o desempenho e estatísticas dos alunos"}
           </p>
         </div>
 
@@ -223,11 +253,10 @@ const UniversityDashboard: React.FC = () => {
                   Total de Alunos
                 </p>
                 <p className="text-2xl font-bold text-[#00008b]">
-                  {studentStats.totalStudents.toLocaleString()}
+                  {(dashboardData?.totalAlunos || 0).toLocaleString()}
                 </p>
                 <p className="text-xs text-green-600 mt-1">
-                  +{getGrowthPercentage(studentStats.totalStudents, 1156)}% vs
-                  mês anterior
+                  Alunos cadastrados
                 </p>
               </div>
               <Users className="w-8 h-8 text-[#00008b]" />
@@ -243,16 +272,9 @@ const UniversityDashboard: React.FC = () => {
                   Taxa de Empregabilidade
                 </p>
                 <p className="text-2xl font-bold text-[#00008b]">
-                  {(
-                    (studentStats.employedStudents /
-                      studentStats.graduatedStudents) *
-                    100
-                  ).toFixed(1)}
-                  %
+                  {dashboardData?.taxaEmpregabilidade?.toFixed(1) || "0.0"}%
                 </p>
-                <p className="text-xs text-green-600 mt-1">
-                  +{getGrowthPercentage(287, 245)}% vs mês anterior
-                </p>
+                <p className="text-xs text-green-600 mt-1">Alunos empregados</p>
               </div>
               <Briefcase className="w-8 h-8 text-[#00008b]" />
             </div>
@@ -263,13 +285,13 @@ const UniversityDashboard: React.FC = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Nota Média</p>
+                <p className="text-sm font-medium text-gray-600">
+                  Total de Cursos
+                </p>
                 <p className="text-2xl font-bold text-[#00008b]">
-                  {studentStats.averageGrade}
+                  {dashboardData?.totalCursos || 0}
                 </p>
-                <p className="text-xs text-green-600 mt-1">
-                  +{getGrowthPercentage(8.4, 8.1)}% vs mês anterior
-                </p>
+                <p className="text-xs text-green-600 mt-1">Cursos ativos</p>
               </div>
               <Award className="w-8 h-8 text-[#00008b]" />
             </div>
@@ -281,14 +303,12 @@ const UniversityDashboard: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">
-                  Taxa de Conclusão
+                  Total de Projetos
                 </p>
                 <p className="text-2xl font-bold text-[#00008b]">
-                  {studentStats.completionRate}%
+                  {dashboardData?.totalProjetos || 0}
                 </p>
-                <p className="text-xs text-green-600 mt-1">
-                  +{getGrowthPercentage(78.5, 75.2)}% vs mês anterior
-                </p>
+                <p className="text-xs text-green-600 mt-1">Projetos ativos</p>
               </div>
               <GraduationCap className="w-8 h-8 text-[#00008b]" />
             </div>
