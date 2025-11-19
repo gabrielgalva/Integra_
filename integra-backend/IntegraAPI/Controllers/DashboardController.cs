@@ -159,16 +159,19 @@ namespace IntegraAPI.Controllers
             if (universidade == null)
                 return NotFound();
 
-            var totalAlunos = await _context.Alunos.CountAsync();
+            var totalAlunos = await _context.Alunos
+                .CountAsync(a => a.UniversidadeId == universidadeId);
 
             var totalCursos = await _context.Cursos
-                .CountAsync(c => c.UniversidadeId == universidadeId);
+                .CountAsync(c => c.UniversidadeId == universidadeId && c.Ativo);
 
             var totalProjetos = await _context.Projetos
                 .CountAsync(p => p.UniversidadeId == universidadeId);
 
+            // Alunos da universidade que conseguiram emprego
             var alunosComEmprego = await _context.Candidaturas
-                .Where(c => c.Status == "Aprovado")
+                .Include(c => c.Aluno)
+                .Where(c => c.Aluno.UniversidadeId == universidadeId && c.Status == "Aprovado")
                 .Select(c => c.AlunoId)
                 .Distinct()
                 .CountAsync();
@@ -178,7 +181,7 @@ namespace IntegraAPI.Controllers
             var cursosPopulares = await _context.Cursos
                 .Include(c => c.Inscricoes)
                 .Include(c => c.Aulas)
-                .Where(c => c.UniversidadeId == universidadeId)
+                .Where(c => c.UniversidadeId == universidadeId && c.Ativo)
                 .OrderByDescending(c => c.Inscricoes.Count)
                 .Take(5)
                 .Select(c => new CursoDTO
@@ -196,8 +199,15 @@ namespace IntegraAPI.Controllers
                 })
                 .ToListAsync();
 
-            var topAlunos = await _context.Alunos
-                .OrderByDescending(a => a.Pontuacao)
+            // Top 10 alunos baseado em cursos inscritos
+            var alunosComCursos = await _context.Alunos
+                .Include(a => a.InscricoesCursos)
+                .Where(a => a.UniversidadeId == universidadeId)
+                .ToListAsync();
+
+            var topAlunos = alunosComCursos
+                .OrderByDescending(a => a.InscricoesCursos.Count)
+                .ThenBy(a => a.Nome)
                 .Take(10)
                 .Select((a, index) => new AlunoTopRankingDTO
                 {
@@ -205,9 +215,11 @@ namespace IntegraAPI.Controllers
                     Nome = a.Nome,
                     Especializacao = a.Especializacao,
                     Pontuacao = a.Pontuacao,
-                    Posicao = index + 1
+                    Posicao = index + 1,
+                    CursosInscritos = a.InscricoesCursos.Count,
+                    CursosCompletos = a.InscricoesCursos.Count(i => i.Status == "Concluído")
                 })
-                .ToListAsync();
+                .ToList();
 
             var dashboard = new DashboardUniversidadeDTO
             {
@@ -227,13 +239,18 @@ namespace IntegraAPI.Controllers
         [HttpGet("Ranking")]
         public async Task<ActionResult<RankingDTO>> GetRanking([FromQuery] int? alunoId, [FromQuery] string? especializacao)
         {
-            var query = _context.Alunos.AsQueryable();
+            var query = _context.Alunos
+                .Include(a => a.InscricoesCursos)
+                .AsQueryable();
 
             if (!string.IsNullOrEmpty(especializacao))
                 query = query.Where(a => a.Especializacao == especializacao);
 
-            var ranking = await query
-                .OrderByDescending(a => a.Pontuacao)
+            var alunosComDados = await query.ToListAsync();
+
+            var ranking = alunosComDados
+                .OrderByDescending(a => a.InscricoesCursos.Count)
+                .ThenBy(a => a.Nome)
                 .Take(100)
                 .Select((a, index) => new AlunoTopRankingDTO
                 {
@@ -241,14 +258,46 @@ namespace IntegraAPI.Controllers
                     Nome = a.Nome,
                     Especializacao = a.Especializacao,
                     Pontuacao = a.Pontuacao,
-                    Posicao = index + 1
+                    Posicao = index + 1,
+                    CursosInscritos = a.InscricoesCursos.Count,
+                    CursosCompletos = a.InscricoesCursos.Count(i => i.Status == "Concluído")
                 })
-                .ToListAsync();
+                .ToList();
 
             AlunoTopRankingDTO? minhaPosicao = null;
             if (alunoId.HasValue)
             {
                 minhaPosicao = ranking.FirstOrDefault(r => r.Id == alunoId.Value);
+                if (minhaPosicao == null)
+                {
+                    var aluno = await _context.Alunos
+                        .Include(a => a.InscricoesCursos)
+                        .FirstOrDefaultAsync(a => a.Id == alunoId.Value);
+                    
+                    if (aluno != null)
+                    {
+                        var todosAlunos = await _context.Alunos
+                            .Include(a => a.InscricoesCursos)
+                            .ToListAsync();
+                        
+                        var posicao = todosAlunos
+                            .OrderByDescending(a => a.InscricoesCursos.Count)
+                            .ThenBy(a => a.Nome)
+                            .ToList()
+                            .FindIndex(a => a.Id == alunoId.Value) + 1;
+
+                        minhaPosicao = new AlunoTopRankingDTO
+                        {
+                            Id = aluno.Id,
+                            Nome = aluno.Nome,
+                            Especializacao = aluno.Especializacao,
+                            Pontuacao = aluno.Pontuacao,
+                            Posicao = posicao,
+                            CursosInscritos = aluno.InscricoesCursos.Count,
+                            CursosCompletos = aluno.InscricoesCursos.Count(i => i.Status == "Concluído")
+                        };
+                    }
+                }
             }
 
             return Ok(new RankingDTO

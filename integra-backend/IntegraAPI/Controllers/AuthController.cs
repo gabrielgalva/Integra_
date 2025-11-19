@@ -84,6 +84,9 @@ namespace IntegraAPI.Controllers
                 // Gera token (simplificado - em produção use JWT)
                 var token = GerarToken(usuario);
 
+                // LOG para debug - REMOVER em produção
+                Console.WriteLine($"[LOGIN DEBUG] Tipo: {usuario.TipoUsuario}, Email: {usuario.Email}, ID: {usuario.Id}");
+
                 return Ok(new LoginResponseDTO
                 {
                     Sucesso = true,

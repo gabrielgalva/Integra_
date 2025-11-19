@@ -69,6 +69,43 @@ namespace IntegraAPI.Migrations
                     b.ToTable("Aulas");
                 });
 
+            modelBuilder.Entity("IntegraAPI.Models.AvaliacaoPortfolio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Aprovado")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CandidaturaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comentario")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("DataAvaliacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Nota")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UniversidadeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UniversidadeId");
+
+                    b.HasIndex("CandidaturaId", "UniversidadeId")
+                        .IsUnique();
+
+                    b.ToTable("AvaliacoesPortfolio");
+                });
+
             modelBuilder.Entity("IntegraAPI.Models.Candidatura", b =>
                 {
                     b.Property<int>("Id")
@@ -173,6 +210,24 @@ namespace IntegraAPI.Migrations
                     b.ToTable("Cursos");
                 });
 
+            modelBuilder.Entity("IntegraAPI.Models.CursoAluno", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AlunoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlunoId");
+
+                    b.ToTable("CursoAluno");
+                });
+
             modelBuilder.Entity("IntegraAPI.Models.InscricaoCurso", b =>
                 {
                     b.Property<int>("Id")
@@ -263,6 +318,68 @@ namespace IntegraAPI.Migrations
                     b.ToTable("InscricoesProjetos");
                 });
 
+            modelBuilder.Entity("IntegraAPI.Models.Notificacao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AvaliacaoPortfolioId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CandidaturaId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CursoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Lida")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Mensagem")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ProjetoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("VagaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AvaliacaoPortfolioId");
+
+                    b.HasIndex("CandidaturaId");
+
+                    b.HasIndex("CursoId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("VagaId");
+
+                    b.ToTable("Notificacoes");
+                });
+
             modelBuilder.Entity("IntegraAPI.Models.ProgressoAula", b =>
                 {
                     b.Property<int>("Id")
@@ -323,6 +440,9 @@ namespace IntegraAPI.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int?>("EmpresaId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Especializacao")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -352,9 +472,29 @@ namespace IntegraAPI.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EmpresaId");
+
                     b.HasIndex("UniversidadeId");
 
                     b.ToTable("Projetos");
+                });
+
+            modelBuilder.Entity("IntegraAPI.Models.ProjetoAluno", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AlunoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlunoId");
+
+                    b.ToTable("ProjetoAluno");
                 });
 
             modelBuilder.Entity("IntegraAPI.Models.Usuario", b =>
@@ -505,6 +645,11 @@ namespace IntegraAPI.Migrations
                     b.Property<int>("Pontuacao")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UniversidadeId")
+                        .HasColumnType("int");
+
+                    b.HasIndex("UniversidadeId");
+
                     b.HasDiscriminator().HasValue("aluno");
                 });
 
@@ -557,10 +702,29 @@ namespace IntegraAPI.Migrations
                     b.Navigation("Curso");
                 });
 
+            modelBuilder.Entity("IntegraAPI.Models.AvaliacaoPortfolio", b =>
+                {
+                    b.HasOne("IntegraAPI.Models.Candidatura", "Candidatura")
+                        .WithMany()
+                        .HasForeignKey("CandidaturaId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("IntegraAPI.Models.Universidade", "Universidade")
+                        .WithMany()
+                        .HasForeignKey("UniversidadeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Candidatura");
+
+                    b.Navigation("Universidade");
+                });
+
             modelBuilder.Entity("IntegraAPI.Models.Candidatura", b =>
                 {
                     b.HasOne("IntegraAPI.Models.Aluno", "Aluno")
-                        .WithMany()
+                        .WithMany("Candidaturas")
                         .HasForeignKey("AlunoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -585,10 +749,17 @@ namespace IntegraAPI.Migrations
                     b.Navigation("Universidade");
                 });
 
+            modelBuilder.Entity("IntegraAPI.Models.CursoAluno", b =>
+                {
+                    b.HasOne("IntegraAPI.Models.Aluno", null)
+                        .WithMany("CursoAlunos")
+                        .HasForeignKey("AlunoId");
+                });
+
             modelBuilder.Entity("IntegraAPI.Models.InscricaoCurso", b =>
                 {
                     b.HasOne("IntegraAPI.Models.Aluno", "Aluno")
-                        .WithMany()
+                        .WithMany("InscricoesCursos")
                         .HasForeignKey("AlunoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -607,7 +778,7 @@ namespace IntegraAPI.Migrations
             modelBuilder.Entity("IntegraAPI.Models.InscricaoProjeto", b =>
                 {
                     b.HasOne("IntegraAPI.Models.Aluno", "Aluno")
-                        .WithMany()
+                        .WithMany("InscricoesProjetos")
                         .HasForeignKey("AlunoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -621,6 +792,43 @@ namespace IntegraAPI.Migrations
                     b.Navigation("Aluno");
 
                     b.Navigation("Projeto");
+                });
+
+            modelBuilder.Entity("IntegraAPI.Models.Notificacao", b =>
+                {
+                    b.HasOne("IntegraAPI.Models.AvaliacaoPortfolio", "AvaliacaoPortfolio")
+                        .WithMany()
+                        .HasForeignKey("AvaliacaoPortfolioId");
+
+                    b.HasOne("IntegraAPI.Models.Candidatura", "Candidatura")
+                        .WithMany()
+                        .HasForeignKey("CandidaturaId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("IntegraAPI.Models.Curso", "Curso")
+                        .WithMany()
+                        .HasForeignKey("CursoId");
+
+                    b.HasOne("IntegraAPI.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IntegraAPI.Models.Vaga", "Vaga")
+                        .WithMany()
+                        .HasForeignKey("VagaId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("AvaliacaoPortfolio");
+
+                    b.Navigation("Candidatura");
+
+                    b.Navigation("Curso");
+
+                    b.Navigation("Usuario");
+
+                    b.Navigation("Vaga");
                 });
 
             modelBuilder.Entity("IntegraAPI.Models.ProgressoAula", b =>
@@ -644,11 +852,24 @@ namespace IntegraAPI.Migrations
 
             modelBuilder.Entity("IntegraAPI.Models.Projeto", b =>
                 {
+                    b.HasOne("IntegraAPI.Models.Empresa", "Empresa")
+                        .WithMany()
+                        .HasForeignKey("EmpresaId");
+
                     b.HasOne("IntegraAPI.Models.Universidade", "Universidade")
                         .WithMany()
                         .HasForeignKey("UniversidadeId");
 
+                    b.Navigation("Empresa");
+
                     b.Navigation("Universidade");
+                });
+
+            modelBuilder.Entity("IntegraAPI.Models.ProjetoAluno", b =>
+                {
+                    b.HasOne("IntegraAPI.Models.Aluno", null)
+                        .WithMany("ProjetoAlunos")
+                        .HasForeignKey("AlunoId");
                 });
 
             modelBuilder.Entity("IntegraAPI.Models.Vaga", b =>
@@ -660,6 +881,15 @@ namespace IntegraAPI.Migrations
                         .IsRequired();
 
                     b.Navigation("Empresa");
+                });
+
+            modelBuilder.Entity("IntegraAPI.Models.Aluno", b =>
+                {
+                    b.HasOne("IntegraAPI.Models.Universidade", "Universidade")
+                        .WithMany()
+                        .HasForeignKey("UniversidadeId");
+
+                    b.Navigation("Universidade");
                 });
 
             modelBuilder.Entity("IntegraAPI.Models.Aula", b =>
@@ -682,6 +912,19 @@ namespace IntegraAPI.Migrations
             modelBuilder.Entity("IntegraAPI.Models.Vaga", b =>
                 {
                     b.Navigation("Candidaturas");
+                });
+
+            modelBuilder.Entity("IntegraAPI.Models.Aluno", b =>
+                {
+                    b.Navigation("Candidaturas");
+
+                    b.Navigation("CursoAlunos");
+
+                    b.Navigation("InscricoesCursos");
+
+                    b.Navigation("InscricoesProjetos");
+
+                    b.Navigation("ProjetoAlunos");
                 });
 #pragma warning restore 612, 618
         }

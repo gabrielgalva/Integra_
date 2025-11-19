@@ -99,6 +99,29 @@ namespace IntegraAPI.Controllers
             _context.Cursos.Add(curso);
             await _context.SaveChangesAsync();
 
+            // Criar notificações para todos os alunos com a mesma especialização
+            var alunosInteressados = await _context.Alunos
+                .Where(a => a.Especializacao == curso.Especializacao)
+                .ToListAsync();
+
+            var universidade = await _context.Universidades.FindAsync(createDto.UniversidadeId);
+            var nomeUniversidade = universidade?.Nome ?? "Universidade";
+
+            foreach (var aluno in alunosInteressados)
+            {
+                var notificacao = new Notificacao
+                {
+                    UsuarioId = aluno.Id,
+                    Tipo = "NovoCurso",
+                    Titulo = "Novo Curso Disponível",
+                    Mensagem = $"Novo curso '{curso.Titulo}' de {curso.Especializacao} foi criado por {nomeUniversidade}",
+                    CursoId = curso.Id
+                };
+                _context.Notificacoes.Add(notificacao);
+            }
+
+            await _context.SaveChangesAsync();
+
             return CreatedAtAction(nameof(GetCurso), new { id = curso.Id }, new CursoDTO
             {
                 Id = curso.Id,
@@ -135,7 +158,8 @@ namespace IntegraAPI.Controllers
             var inscricao = new InscricaoCurso
             {
                 AlunoId = alunoId,
-                CursoId = inscricaoDto.CursoId
+                CursoId = inscricaoDto.CursoId,
+                DataInscricao = DateTime.UtcNow // Garante que a data de inscrição é salva
             };
 
             _context.InscricoesCursos.Add(inscricao);
@@ -144,7 +168,7 @@ namespace IntegraAPI.Controllers
             return Ok(new { mensagem = "Inscrição realizada com sucesso", inscricaoId = inscricao.Id });
         }
 
-        // GET: api/Cursos/MeusC ursos
+        // GET: api/Cursos/MeusCursos
         [HttpGet("MeusCursos")]
         public async Task<ActionResult<IEnumerable<InscricaoCursoResponseDTO>>> GetMeusCursos([FromQuery] int alunoId)
         {
@@ -175,6 +199,16 @@ namespace IntegraAPI.Controllers
                 .ToListAsync();
 
             return Ok(inscricoes);
+        }
+
+        // GET: api/Cursos/VerificarInscricao
+        [HttpGet("VerificarInscricao")]
+        public async Task<ActionResult<bool>> VerificarInscricao([FromQuery] int cursoId, [FromQuery] int alunoId)
+        {
+            var inscricao = await _context.InscricoesCursos
+                .FirstOrDefaultAsync(i => i.CursoId == cursoId && i.AlunoId == alunoId);
+            
+            return Ok(inscricao != null);
         }
     }
 }

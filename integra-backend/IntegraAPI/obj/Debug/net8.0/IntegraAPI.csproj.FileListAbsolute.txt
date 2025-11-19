@@ -1,3 +1,11 @@
+C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.csproj.AssemblyReference.cache
+C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.AssemblyInfoInputs.cache
+C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.AssemblyInfo.cs
+C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.csproj.CoreCompileInputs.cache
+C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.sourcelink.json
 C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\bin\Debug\net8.0\appsettings.json
 C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\bin\Debug\net8.0\IntegraAPI.exe
 C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\bin\Debug\net8.0\IntegraAPI.deps.json
@@ -113,14 +121,6 @@ C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\
 C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Runtime.Caching.dll
 C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Security.Cryptography.ProtectedData.dll
 C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Windows.Extensions.dll
-C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.csproj.AssemblyReference.cache
-C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.AssemblyInfoInputs.cache
-C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.AssemblyInfo.cs
-C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.csproj.CoreCompileInputs.cache
-C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.MvcApplicationPartsAssemblyInfo.cs
-C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.MvcApplicationPartsAssemblyInfo.cache
-C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\IntegraAPI.sourcelink.json
 C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\staticwebassets.build.json
 C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\staticwebassets.development.json
 C:\Users\j.camilo.de.barros\Documents\vitest\Integra\integra-backend\IntegraAPI\obj\Debug\net8.0\staticwebassets\msbuild.IntegraAPI.Microsoft.AspNetCore.StaticWebAssets.props

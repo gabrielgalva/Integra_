@@ -9,36 +9,62 @@ const API_URL = `${API_BASE_URL}`;
 export interface CursoResumo {
   id: number;
   titulo: string;
+  descricao: string;
+  especializacao: string;
+  nivel: string;
+  cargaHoraria: number;
+  pontuacaoMaxima: number;
+  imagemUrl?: string;
+  totalAulas: number;
   progresso?: number;
   dataInicio?: string;
+}
+
+export interface InscricaoCursoResponseDTO {
+  id: number;
+  curso: CursoResumo;
+  dataInscricao: string;
+  status: string;
+  progressoPercentual: number;
+  pontuacaoObtida: number;
 }
 
 export interface VagaRecente {
   id: number;
   titulo: string;
   empresa?: string;
+  nomeEmpresa: string;
   dataPublicacao?: string;
   descricao: string;
   especializacao: string;
   nivelExperiencia: string;
   tipoContrato: string;
   modalidade: string;
+  status: string;
   dataCriacao: string;
   totalCandidaturas: number;
 }
 
 export interface CandidatoResumo {
-  id: number;
+  alunoId: number;
   nome: string;
   especializacao?: string;
-  pontuacao?: number;
+  pontuacao: number;
+  linkedin?: string;
+  github?: string;
 }
 
 export interface CursoPopular {
   id: number;
   titulo: string;
-  totalAlunos?: number;
-  area?: string;
+  descricao: string;
+  especializacao: string;
+  nivel: string;
+  cargaHoraria: number;
+  pontuacaoMaxima: number;
+  imagemUrl?: string;
+  totalAulas: number;
+  alunosInscritos?: number;
 }
 
 export interface DashboardAlunoDTO {
@@ -49,7 +75,7 @@ export interface DashboardAlunoDTO {
   cursosConcluidos: number;
   projetosParticipando: number;
   candidaturasAtivas: number;
-  ultimosCursos: CursoResumo[];
+  ultimosCursos: InscricaoCursoResponseDTO[];
 }
 
 export interface DashboardEmpresaDTO {
@@ -68,7 +94,7 @@ export interface DashboardUniversidadeDTO {
   totalProjetos: number;
   taxaEmpregabilidade: number;
   cursosPopulares: CursoPopular[];
-  topAlunos: CandidatoResumo[];
+  topAlunos: AlunoTopRankingDTO[];
 }
 
 export interface AlunoTopRankingDTO {
@@ -77,6 +103,16 @@ export interface AlunoTopRankingDTO {
   especializacao?: string;
   pontuacao: number;
   posicao: number;
+}
+
+export interface AlunoRankingDTO {
+  id: number;
+  nome: string;
+  especializacao?: string;
+  pontuacao: number;
+  posicao: number;
+  cursosInscritos?: number;
+  cursosCompletos?: number;
 }
 
 export interface RankingDTO {
@@ -153,6 +189,38 @@ export async function getRanking(
   } catch (error) {
     console.error("Erro ao buscar ranking:", error);
     return null;
+  }
+}
+
+// Ranking por Cursos Inscritos
+export async function getRankingPorCursos(
+  alunoId?: number,
+  especializacao?: string
+): Promise<{
+  ranking: AlunoRankingDTO[];
+  minhaPosicao?: AlunoRankingDTO;
+} | null> {
+  try {
+    const params = new URLSearchParams();
+    if (alunoId) params.append("alunoId", alunoId.toString());
+    if (especializacao) params.append("especializacao", especializacao);
+
+    const response = await fetch(
+      `${API_URL}/Dashboard/Ranking?${params.toString()}`
+    );
+
+    if (!response.ok) {
+      throw new Error("Erro ao buscar ranking");
+    }
+
+    const data = await response.json();
+    return {
+      ranking: data.ranking || [],
+      minhaPosicao: data.minhaPosicao || null,
+    };
+  } catch (error) {
+    console.error("Erro ao buscar ranking:", error);
+    return { ranking: [] };
   }
 }
 

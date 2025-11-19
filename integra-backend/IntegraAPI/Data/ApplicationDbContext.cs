@@ -29,6 +29,10 @@ namespace IntegraAPI.Data
         public DbSet<Vaga> Vagas { get; set; }
         public DbSet<Candidatura> Candidaturas { get; set; }
 
+        // Notificações e Avaliações
+        public DbSet<Notificacao> Notificacoes { get; set; }
+        public DbSet<AvaliacaoPortfolio> AvaliacoesPortfolio { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -62,11 +66,42 @@ namespace IntegraAPI.Data
                 .HasIndex(c => new { c.AlunoId, c.VagaId })
                 .IsUnique();
 
+            // Avaliação de portfólio - uma avaliação por candidatura por universidade
+            modelBuilder.Entity<AvaliacaoPortfolio>()
+                .HasIndex(a => new { a.CandidaturaId, a.UniversidadeId })
+                .IsUnique();
+
             // Configurar delete behavior para evitar ciclos de cascade
             modelBuilder.Entity<Vaga>()
                 .HasMany(v => v.Candidaturas)
                 .WithOne(c => c.Vaga)
                 .HasForeignKey(c => c.VagaId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            // AvaliacaoPortfolio - evitar cascade delete cycles
+            modelBuilder.Entity<AvaliacaoPortfolio>()
+                .HasOne(a => a.Candidatura)
+                .WithMany()
+                .HasForeignKey(a => a.CandidaturaId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<AvaliacaoPortfolio>()
+                .HasOne(a => a.Universidade)
+                .WithMany()
+                .HasForeignKey(a => a.UniversidadeId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            // Notificações - evitar cascade na Candidatura
+            modelBuilder.Entity<Notificacao>()
+                .HasOne(n => n.Candidatura)
+                .WithMany()
+                .HasForeignKey(n => n.CandidaturaId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Notificacao>()
+                .HasOne(n => n.Vaga)
+                .WithMany()
+                .HasForeignKey(n => n.VagaId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

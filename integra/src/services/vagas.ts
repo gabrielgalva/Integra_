@@ -93,12 +93,47 @@ export async function getVaga(id: number): Promise<VagaDTO | null> {
   }
 }
 
-// Candidatar-se a vaga
+// Verificar se aluno já se candidatou - USANDO ENDPOINT DO BACKEND
+export async function verificarCandidatura(
+  vagaId: number,
+  alunoId: number
+): Promise<boolean> {
+  try {
+    const response = await fetch(
+      `${API_URL}/Vagas/VerificarCandidatura?vagaId=${vagaId}&alunoId=${alunoId}`
+    );
+
+    if (!response.ok) {
+      return false;
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Erro ao verificar candidatura:", error);
+    return false;
+  }
+}
+
+// Candidatar-se a vaga com tratamento de erro
 export async function candidatarVaga(
   candidatura: CandidaturaDTO,
   alunoId: number
 ) {
   try {
+    // Verificar se já se candidatou
+    const jaCandidatou = await verificarCandidatura(
+      candidatura.vagaId,
+      alunoId
+    );
+
+    if (jaCandidatou) {
+      return {
+        success: false,
+        jaCandidatou: true,
+        mensagem: "Você já se candidatou a esta vaga",
+      };
+    }
+
     const response = await fetch(
       `${API_URL}/Vagas/Candidatar?alunoId=${alunoId}`,
       {
@@ -107,10 +142,30 @@ export async function candidatarVaga(
         body: JSON.stringify(candidatura),
       }
     );
-    return await response.json();
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      return {
+        success: false,
+        jaCandidatou: errorData.message?.includes("já se candidatou") || false,
+        mensagem: errorData.message || "Erro ao se candidatar à vaga",
+      };
+    }
+
+    const data = await response.json();
+    return {
+      success: true,
+      jaCandidatou: false,
+      mensagem: data.mensagem || "Candidatura enviada com sucesso!",
+      candidaturaId: data.candidaturaId,
+    };
   } catch (error) {
     console.error("Erro ao candidatar a vaga:", error);
-    return { mensagem: "Erro ao conectar com servidor" };
+    return {
+      success: false,
+      jaCandidatou: false,
+      mensagem: "Erro ao conectar com servidor",
+    };
   }
 }
 
@@ -169,6 +224,10 @@ export async function atualizarVaga(
       throw new Error("Erro ao atualizar vaga");
     }
 
+    // Se for 204 No Content, não tente fazer .json()
+    if (response.status === 204) {
+      return true;
+    }
     return await response.json();
   } catch (error) {
     console.error("Erro ao atualizar vaga:", error);

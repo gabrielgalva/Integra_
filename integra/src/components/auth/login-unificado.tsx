@@ -81,6 +81,14 @@ const LoginUnificado: React.FC = () => {
         localStorage.setItem("userId", result.usuario.id.toString());
         localStorage.setItem("userName", result.usuario.nome);
 
+        // LOG para debug - REMOVER em produção
+        console.log("[LOGIN DEBUG FRONTEND]", {
+          userId: result.usuario.id,
+          userName: result.usuario.nome,
+          userType: result.usuario.tipoUsuario,
+          savedInLocalStorage: localStorage.getItem("userId"),
+        });
+
         // Redireciona baseado no tipo de usuário
         switch (result.usuario.tipoUsuario) {
           case "aluno":

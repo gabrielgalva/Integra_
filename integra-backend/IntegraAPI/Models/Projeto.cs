@@ -42,6 +42,10 @@ namespace IntegraAPI.Models
         [ForeignKey("UniversidadeId")]
         public Universidade? Universidade { get; set; }
 
+        public int? EmpresaId { get; set; }
+        [ForeignKey("EmpresaId")]
+        public Empresa? Empresa { get; set; }
+
         public ICollection<InscricaoProjeto> Inscricoes { get; set; } = new List<InscricaoProjeto>();
     }
 }

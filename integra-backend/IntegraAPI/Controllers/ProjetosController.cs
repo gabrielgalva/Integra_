@@ -88,7 +88,8 @@ namespace IntegraAPI.Controllers
                 DataInicio = createDto.DataInicio,
                 DataFim = createDto.DataFim,
                 PontuacaoRecompensa = createDto.PontuacaoRecompensa,
-                UniversidadeId = createDto.UniversidadeId
+                UniversidadeId = createDto.UniversidadeId,
+                EmpresaId = createDto.EmpresaId // Novo: vincula projeto à empresa
             };
 
             _context.Projetos.Add(projeto);
@@ -106,7 +107,8 @@ namespace IntegraAPI.Controllers
                 DataInicio = projeto.DataInicio,
                 DataFim = projeto.DataFim,
                 Status = projeto.Status,
-                PontuacaoRecompensa = projeto.PontuacaoRecompensa
+                PontuacaoRecompensa = projeto.PontuacaoRecompensa,
+                EmpresaId = projeto.EmpresaId // Novo: retorna EmpresaId
             });
         }
 
@@ -118,7 +120,9 @@ namespace IntegraAPI.Controllers
             if (aluno == null)
                 return NotFound("Aluno não encontrado");
 
-            var projeto = await _context.Projetos.FindAsync(inscricaoDto.ProjetoId);
+            var projeto = await _context.Projetos
+                .Include(p => p.Universidade)
+                .FirstOrDefaultAsync(p => p.Id == inscricaoDto.ProjetoId);
             if (projeto == null)
                 return NotFound("Projeto não encontrado");
 
@@ -136,17 +140,43 @@ namespace IntegraAPI.Controllers
                 AlunoId = alunoId,
                 ProjetoId = inscricaoDto.ProjetoId,
                 Motivacao = inscricaoDto.Motivacao,
-                PortfolioUrl = inscricaoDto.PortfolioUrl
+                PortfolioUrl = inscricaoDto.PortfolioUrl,
+                DataInscricao = DateTime.UtcNow // Garante que a data de inscrição é salva
             };
 
             _context.InscricoesProjetos.Add(inscricao);
             projeto.VagasOcupadas++;
+
+            // Criar notificação para a universidade do projeto
+            if (projeto.UniversidadeId.HasValue)
+            {
+                var notificacaoUniversidade = new Notificacao
+                {
+                    UsuarioId = projeto.UniversidadeId.Value,
+                    Tipo = "NovaInscricaoProjeto",
+                    Titulo = "Nova Inscrição em Projeto",
+                    Mensagem = $"{aluno.Nome} se inscreveu no projeto {projeto.Titulo}",
+                    ProjetoId = projeto.Id
+                };
+                _context.Notificacoes.Add(notificacaoUniversidade);
+            }
+
             await _context.SaveChangesAsync();
 
             return Ok(new { mensagem = "Inscrição realizada com sucesso", inscricaoId = inscricao.Id });
         }
 
-        // GET: api/Projetos/MeusP rojetos
+        // GET: api/Projetos/VerificarInscricao
+        [HttpGet("VerificarInscricao")]
+        public async Task<ActionResult<bool>> VerificarInscricao([FromQuery] int projetoId, [FromQuery] int alunoId)
+        {
+            var inscricao = await _context.InscricoesProjetos
+                .FirstOrDefaultAsync(i => i.ProjetoId == projetoId && i.AlunoId == alunoId);
+            
+            return Ok(inscricao != null);
+        }
+
+        // GET: api/Projetos/MeusProjetos
         [HttpGet("MeusProjetos")]
         public async Task<ActionResult<IEnumerable<InscricaoProjetoResponseDTO>>> GetMeusProjetos([FromQuery] int alunoId)
         {

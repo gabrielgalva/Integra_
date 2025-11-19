@@ -199,7 +199,7 @@ export default function CompanyPage() {
           dashboard.melhoresCandidatos.length > 0 ? (
             dashboard.melhoresCandidatos.map((candidato) => (
               <Card
-                key={candidato.id}
+                key={candidato.alunoId}
                 className="hover:shadow-lg transition-shadow"
               >
                 <CardContent className="p-6">

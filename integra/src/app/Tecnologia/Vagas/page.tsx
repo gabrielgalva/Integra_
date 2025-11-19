@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Header from "@/components/header/header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -30,7 +30,8 @@ import {
   Filter,
   DollarSign,
 } from "lucide-react";
-import { getVagas, candidatarVaga, VagaDTO } from "@/services/vagas";
+import { getVagas, candidatarVaga, verificarCandidatura, VagaDTO } from "@/services/vagas";
+import { Badge } from "@/components/ui/badge";
 
 export default function VagasTecnologia() {
   const links = [
@@ -50,6 +51,7 @@ export default function VagasTecnologia() {
   const [filterArea, setFilterArea] = useState<string>("Todas");
   const [filterLevel, setFilterLevel] = useState<string>("Todos");
   const [filterModalidade, setFilterModalidade] = useState<string>("Todas");
+  const [candidaturasMap, setCandidaturasMap] = useState<Record<number, boolean>>({});
 
   const carregarVagas = React.useCallback(async () => {
     setLoading(true);
@@ -65,6 +67,25 @@ export default function VagasTecnologia() {
   useEffect(() => {
     carregarVagas();
   }, [carregarVagas]);
+
+  useEffect(() => {
+    // Após carregar vagas, verificar candidaturas
+    const alunoId = localStorage.getItem("userId");
+    if (!alunoId || vagas.length === 0) return;
+    (async () => {
+      const checks = await Promise.all(
+        vagas.map(async (vaga) => {
+          const jaCandidatou = await verificarCandidatura(vaga.id, parseInt(alunoId));
+          return { vagaId: vaga.id, jaCandidatou };
+        })
+      );
+      const candidaturasRecord: Record<number, boolean> = {};
+      checks.forEach(({ vagaId, jaCandidatou }) => {
+        candidaturasRecord[vagaId] = jaCandidatou;
+      });
+      setCandidaturasMap(candidaturasRecord);
+    })();
+  }, [vagas]);
 
   const handleApply = (job: VagaDTO) => {
     setSelectedJob(job);
@@ -270,17 +291,22 @@ export default function VagasTecnologia() {
                   <div className="flex justify-between items-center">
                     <div className="text-sm text-gray-500 flex items-center gap-1">
                       <Clock className="w-4 h-4" />
-                      Publicado há {calcularDiasPublicado(
-                        vaga.dataCriacao
-                      )}{" "}
+                      Publicado há {calcularDiasPublicado(vaga.dataCriacao)}{" "}
                       dias
                     </div>
-                    <Button
-                      onClick={() => handleApply(vaga)}
-                      className="bg-[#00008b] text-white hover:bg-blue-800"
-                    >
-                      Candidatar-se
-                    </Button>
+                    {candidaturasMap[vaga.id] ? (
+                      <Button disabled className="bg-green-600">
+                        <CheckCircle className="w-4 h-4 mr-2" />
+                        Candidato
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={() => handleApply(vaga)}
+                        className="bg-[#00008b] text-white hover:bg-blue-800"
+                      >
+                        Candidatar-se
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
               </Card>

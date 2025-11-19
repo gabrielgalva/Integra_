@@ -20,6 +20,8 @@ function AulasContent() {
   );
   const [loading, setLoading] = useState(true);
   const [inscrevendo, setInscrevendo] = useState(false);
+  const [jaInscrito, setJaInscrito] = useState(false);
+  const [alunoId, setAlunoId] = useState<number | null>(null);
 
   const links = [
     { href: "/Tecnologia/Curso", label: "Cursos" },
@@ -39,8 +41,26 @@ function AulasContent() {
   }, [area]);
 
   useEffect(() => {
+    const id = localStorage.getItem("userId");
+    if (id) setAlunoId(parseInt(id));
+  }, []);
+
+  useEffect(() => {
     carregarCursos();
   }, [carregarCursos]);
+
+  useEffect(() => {
+    async function verificarInscricaoAtual() {
+      if (cursoSelecionado && alunoId) {
+        const { verificarInscricao } = await import("@/services/cursos");
+        const inscrito = await verificarInscricao(cursoSelecionado.id, alunoId);
+        setJaInscrito(!!inscrito);
+      } else {
+        setJaInscrito(false);
+      }
+    }
+    verificarInscricaoAtual();
+  }, [cursoSelecionado, alunoId]);
 
   async function handleInscrever(cursoId: number) {
     const userId = localStorage.getItem("userId");
@@ -189,9 +209,13 @@ function AulasContent() {
                   <Button
                     className="w-full bg-[#00008b] text-white hover:bg-blue-800 py-6 text-lg"
                     onClick={() => handleInscrever(cursoSelecionado.id)}
-                    disabled={inscrevendo}
+                    disabled={inscrevendo || jaInscrito}
                   >
-                    {inscrevendo ? "Inscrevendo..." : "Inscrever-se no Curso"}
+                    {jaInscrito
+                      ? "Inscrito"
+                      : inscrevendo
+                      ? "Inscrevendo..."
+                      : "Inscrever-se no Curso"}
                   </Button>
 
                   {cursoSelecionado.alunosInscritos !== undefined && (

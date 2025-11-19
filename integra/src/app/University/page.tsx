@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Header from "@/components/header/header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import UniversityDashboard from "@/components/university/university-dashboard";
 import PortfolioEvaluation from "@/components/institution/portfolio-evaluation";
+import ProjectCreateShared from "@/components/shared/project-create";
+import { getProjetos, ProjetoDTO } from "@/services/projetos";
 import {
   GraduationCap,
   BarChart3,
@@ -18,8 +20,27 @@ import {
 
 export default function UniversidadeUnificada() {
   const [activeTab, setActiveTab] = useState<
-    "dashboard" | "avaliacoes" | "sobre" | "configuracoes"
+    "dashboard" | "avaliacoes" | "projetos" | "sobre" | "configuracoes"
   >("dashboard");
+
+  const [projetosTab, setProjetosTab] = useState<"listar" | "criar">("listar");
+  const [projetos, setProjetos] = useState<ProjetoDTO[]>([]);
+  const [universidadeId, setUniversidadeId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const id = localStorage.getItem("userId");
+    if (id) setUniversidadeId(Number(id));
+  }, []);
+
+  useEffect(() => {
+    async function fetchProjetos() {
+      if (projetosTab === "listar" && universidadeId) {
+        const all = await getProjetos(undefined, undefined, universidadeId);
+        setProjetos(all);
+      }
+    }
+    fetchProjetos();
+  }, [projetosTab, universidadeId]);
 
   const links = [
     { href: "/University", label: "Portal Acadêmico" },
@@ -37,10 +58,83 @@ export default function UniversidadeUnificada() {
             <PortfolioEvaluation />
           </div>
         );
+      case "projetos":
+        return (
+          <div className="p-6 max-w-5xl mx-auto">
+            <div className="flex gap-4 mb-8 justify-center">
+              <button
+                className={`px-6 py-2 rounded-t-lg font-semibold border-b-4 transition-colors duration-200 ${
+                  projetosTab === "listar"
+                    ? "border-[#00008b] text-[#00008b] bg-white shadow"
+                    : "border-transparent text-gray-500 bg-gray-100"
+                }`}
+                onClick={() => setProjetosTab("listar")}
+              >
+                Projetos Criados
+              </button>
+              <button
+                className={`px-6 py-2 rounded-t-lg font-semibold border-b-4 transition-colors duration-200 ${
+                  projetosTab === "criar"
+                    ? "border-[#00008b] text-[#00008b] bg-white shadow"
+                    : "border-transparent text-gray-500 bg-gray-100"
+                }`}
+                onClick={() => setProjetosTab("criar")}
+              >
+                Criar Projeto
+              </button>
+            </div>
+            {projetosTab === "criar" && (
+              <div className="bg-white rounded-lg shadow p-6 mb-8 max-w-lg mx-auto">
+                <ProjectCreateShared tipoUsuario="universidade" />
+              </div>
+            )}
+            {projetosTab === "listar" && (
+              <div className="max-w-3xl mx-auto">
+                <h2 className="text-xl font-bold mb-4 text-center">
+                  Projetos Criados pela Universidade
+                </h2>
+                {projetos.length === 0 ? (
+                  <div className="text-gray-500 text-center">
+                    Nenhum projeto criado ainda.
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-2 gap-8">
+                    {projetos.map((projeto) => (
+                      <Card
+                        key={projeto.id}
+                        className="p-6 bg-white rounded-2xl shadow-lg border-l-8 border-[#00008b] flex flex-col gap-2 hover:scale-[1.02] transition-transform"
+                      >
+                        <div className="font-bold text-lg text-[#00008b] mb-1">
+                          {projeto.titulo}
+                        </div>
+                        <div className="text-gray-600 text-sm mb-1">
+                          {projeto.especializacao} | {projeto.dificuldade}
+                        </div>
+                        <div className="text-gray-700 text-sm mb-2 line-clamp-3">
+                          {projeto.descricao}
+                        </div>
+                        <div className="flex flex-wrap gap-4 text-xs text-gray-500 mb-2">
+                          <span>
+                            Vagas: {projeto.vagasOcupadas}/
+                            {projeto.vagasDisponiveis}
+                          </span>
+                          <span>
+                            Início: {projeto.dataInicio?.slice(0, 10)}
+                          </span>
+                          <span>Fim: {projeto.dataFim?.slice(0, 10)}</span>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
       case "sobre":
         return <SobreInstituicao />;
-      case "configuracoes":
-        return <ConfiguracoesAcademicas />;
+      // case "configuracoes":
+      //   return <ConfiguracoesAcademicas />;
       default:
         return <UniversityDashboard />;
     }
@@ -89,6 +183,19 @@ export default function UniversidadeUnificada() {
               >
                 <Award className="w-4 h-4 mr-3" />
                 Avaliações de Portfólio
+              </Button>
+
+              <Button
+                variant={activeTab === "projetos" ? "default" : "ghost"}
+                className={`w-full justify-start ${
+                  activeTab === "projetos"
+                    ? "bg-[#00008b] text-white"
+                    : "hover:bg-blue-50 hover:text-[#00008b]"
+                }`}
+                onClick={() => setActiveTab("projetos")}
+              >
+                <BarChart3 className="w-4 h-4 mr-3" />
+                Projetos Integrados
               </Button>
 
               <div className="border-t pt-4 mt-4">
@@ -215,71 +322,8 @@ function SobreInstituicao() {
                 </div>
                 <h4 className="font-medium mb-2">Inovação</h4>
                 <p className="text-sm text-gray-600">
-                  Constante evolução e adaptação às novas tecnologias
+                  Estímulo à criatividade e ao pensamento crítico
                 </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
-}
-
-// Componente para configurações acadêmicas
-function ConfiguracoesAcademicas() {
-  return (
-    <div className="p-6 max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold text-[#00008b] mb-6">
-        Configurações Acadêmicas
-      </h1>
-
-      <div className="space-y-6">
-        <Card>
-          <CardContent className="p-6">
-            <h3 className="text-xl font-semibold mb-4">Configurações Gerais</h3>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span>Período de matrícula ativo</span>
-                <Button variant="outline" size="sm">
-                  Configurar
-                </Button>
-              </div>
-              <div className="flex justify-between items-center">
-                <span>Limite de alunos por turma</span>
-                <Button variant="outline" size="sm">
-                  Editar
-                </Button>
-              </div>
-              <div className="flex justify-between items-center">
-                <span>Critérios de avaliação</span>
-                <Button variant="outline" size="sm">
-                  Definir
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <h3 className="text-xl font-semibold mb-4">Gestão de Cursos</h3>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span>Adicionar nova especialização</span>
-                <Button size="sm">Adicionar</Button>
-              </div>
-              <div className="flex justify-between items-center">
-                <span>Configurar prerequisitos</span>
-                <Button variant="outline" size="sm">
-                  Configurar
-                </Button>
-              </div>
-              <div className="flex justify-between items-center">
-                <span>Definir certificações</span>
-                <Button variant="outline" size="sm">
-                  Gerenciar
-                </Button>
               </div>
             </div>
           </CardContent>

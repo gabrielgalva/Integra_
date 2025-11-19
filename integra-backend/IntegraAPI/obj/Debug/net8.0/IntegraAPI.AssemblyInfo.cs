@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("IntegraAPI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f56d4d204b1065c3b5ea0ed273955048933d649e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cff5a6dce2f6f64f66aad5c3dab5acb3429e3965")]
 [assembly: System.Reflection.AssemblyProductAttribute("IntegraAPI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("IntegraAPI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

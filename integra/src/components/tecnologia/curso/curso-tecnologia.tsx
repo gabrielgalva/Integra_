@@ -35,7 +35,11 @@ const especializacoes = [
   },
 ];
 
-const CursoTecnologia = () => {
+interface CursoTecnologiaProps {
+  alunoId?: number;
+}
+
+const CursoTecnologia = ({}: CursoTecnologiaProps) => {
   const [cursosCount, setCursosCount] = useState<Record<string, number>>({
     Frontend: 0,
     Backend: 0,

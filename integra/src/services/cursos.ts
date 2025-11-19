@@ -64,9 +64,41 @@ export async function getCurso(id: number): Promise<CursoDTO | null> {
   }
 }
 
-// Inscrever-se em curso
+// Verificar se aluno já está inscrito - USANDO ENDPOINT DO BACKEND
+export async function verificarInscricao(
+  cursoId: number,
+  alunoId: number
+): Promise<boolean> {
+  try {
+    const response = await fetch(
+      `${API_URL}/Cursos/VerificarInscricao?cursoId=${cursoId}&alunoId=${alunoId}`
+    );
+
+    if (!response.ok) {
+      return false;
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Erro ao verificar inscrição:", error);
+    return false;
+  }
+}
+
+// Inscrever-se em curso com tratamento de erro
 export async function inscreverCurso(cursoId: number, alunoId: number) {
   try {
+    // Verificar se já está inscrito
+    const jaInscrito = await verificarInscricao(cursoId, alunoId);
+
+    if (jaInscrito) {
+      return {
+        success: false,
+        jaInscrito: true,
+        mensagem: "Você já está inscrito neste curso",
+      };
+    }
+
     const response = await fetch(
       `${API_URL}/Cursos/Inscrever?alunoId=${alunoId}`,
       {
@@ -75,10 +107,30 @@ export async function inscreverCurso(cursoId: number, alunoId: number) {
         body: JSON.stringify({ cursoId }),
       }
     );
-    return await response.json();
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      return {
+        success: false,
+        jaInscrito: errorData.message?.includes("já inscrito") || false,
+        mensagem: errorData.message || "Erro ao se inscrever no curso",
+      };
+    }
+
+    const data = await response.json();
+    return {
+      success: true,
+      jaInscrito: false,
+      mensagem: data.mensagem || "Inscrição realizada com sucesso!",
+      inscricaoId: data.inscricaoId,
+    };
   } catch (error) {
     console.error("Erro ao inscrever em curso:", error);
-    return { mensagem: "Erro ao conectar com servidor" };
+    return {
+      success: false,
+      jaInscrito: false,
+      mensagem: "Erro ao conectar com servidor",
+    };
   }
 }
 

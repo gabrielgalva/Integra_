@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -26,6 +26,7 @@ import {
   VagaDTO,
   CandidaturaDTO,
 } from "@/services/vagas";
+import { Badge } from "../ui/badge";
 
 const JobSearch: React.FC = () => {
   const [vagas, setVagas] = useState<VagaDTO[]>([]);
@@ -98,7 +99,7 @@ const JobSearch: React.FC = () => {
       };
 
       const resultado = await candidatarVaga(candidatura, parseInt(alunoId));
-      if (resultado.sucesso) {
+      if (resultado.success) {
         alert("Candidatura enviada com sucesso!");
         carregarVagas();
       } else {

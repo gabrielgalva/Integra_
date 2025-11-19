@@ -41,15 +41,10 @@ import {
   getDashboardUniversidade,
   DashboardUniversidadeDTO,
 } from "@/services/dashboard";
-
-/* interface StudentStats {
-  totalStudents: number;
-  activeStudents: number;
-  graduatedStudents: number;
-  employedStudents: number;
-  averageGrade: number;
-  completionRate: number;
-} */
+import GerenciarCursos from "./gerenciar-cursos";
+import AvaliacaoPortfolio from "./avaliacao-portfolio";
+import RankingCursosComponent from "@/components/shared/ranking-cursos";
+import CursosPopularesComponent from "@/components/shared/cursos-populares";
 
 interface AreaPerformance {
   area: string;
@@ -79,6 +74,7 @@ const UniversityDashboard: React.FC = () => {
   const [dashboardData, setDashboardData] =
     useState<DashboardUniversidadeDTO | null>(null);
   const [loading, setLoading] = useState(true);
+  const [universidadeId, setUniversidadeId] = useState<number>(0);
 
   useEffect(() => {
     carregarDashboard();
@@ -88,21 +84,13 @@ const UniversityDashboard: React.FC = () => {
     setLoading(true);
     const userId = localStorage.getItem("userId");
     if (userId) {
-      const dados = await getDashboardUniversidade(parseInt(userId));
+      const id = parseInt(userId);
+      setUniversidadeId(id);
+      const dados = await getDashboardUniversidade(id);
       setDashboardData(dados);
     }
     setLoading(false);
   }
-
-  // Mock data (manter para fallback)
-  /*  const studentStats: StudentStats = {
-    totalStudents: dashboardData?.totalAlunos || 1247,
-    activeStudents: Math.round((dashboardData?.totalAlunos || 1247) * 0.715),
-    graduatedStudents: Math.round((dashboardData?.totalAlunos || 1247) * 0.285),
-    employedStudents: Math.round((dashboardData?.totalAlunos || 1247) * 0.23),
-    averageGrade: 8.4,
-    completionRate: dashboardData?.taxaEmpregabilidade || 78.5,
-  }; */
 
   const areaPerformance: AreaPerformance[] = [
     {
@@ -191,10 +179,6 @@ const UniversityDashboard: React.FC = () => {
     }).format(value);
   };
 
-  /* const getGrowthPercentage = (current: number, previous: number) => {
-    return (((current - previous) / previous) * 100).toFixed(1);
-  }; */
-
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -243,20 +227,20 @@ const UniversityDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* KPIs Cards */}
+      {/* KPIs Cards - Atualizados com dados reais */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card>
+        <Card className="hover:shadow-lg transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">
-                  Total de Alunos
+                  Alunos Ativos
                 </p>
                 <p className="text-2xl font-bold text-[#00008b]">
                   {(dashboardData?.totalAlunos || 0).toLocaleString()}
                 </p>
                 <p className="text-xs text-green-600 mt-1">
-                  Alunos cadastrados
+                  ↑ Atualizado em tempo real
                 </p>
               </div>
               <Users className="w-8 h-8 text-[#00008b]" />
@@ -264,7 +248,7 @@ const UniversityDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="hover:shadow-lg transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -281,34 +265,38 @@ const UniversityDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="hover:shadow-lg transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">
-                  Total de Cursos
+                  Cursos Ativos
                 </p>
                 <p className="text-2xl font-bold text-[#00008b]">
                   {dashboardData?.totalCursos || 0}
                 </p>
-                <p className="text-xs text-green-600 mt-1">Cursos ativos</p>
+                <p className="text-xs text-blue-600 mt-1">
+                  Com alunos inscritos
+                </p>
               </div>
               <Award className="w-8 h-8 text-[#00008b]" />
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="hover:shadow-lg transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">
-                  Total de Projetos
+                  Projetos & Grupos
                 </p>
                 <p className="text-2xl font-bold text-[#00008b]">
                   {dashboardData?.totalProjetos || 0}
                 </p>
-                <p className="text-xs text-green-600 mt-1">Projetos ativos</p>
+                <p className="text-xs text-purple-600 mt-1">
+                  Desempenho integrado
+                </p>
               </div>
               <GraduationCap className="w-8 h-8 text-[#00008b]" />
             </div>
@@ -318,15 +306,45 @@ const UniversityDashboard: React.FC = () => {
 
       {/* Tabs para diferentes visualizações */}
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-          <TabsTrigger value="performance">Desempenho por Área</TabsTrigger>
-          <TabsTrigger value="employment">Empregabilidade</TabsTrigger>
-          <TabsTrigger value="courses">Cursos</TabsTrigger>
+          <TabsTrigger value="ranking">Ranking</TabsTrigger>
+          <TabsTrigger value="cursos-populares">Cursos Populares</TabsTrigger>
+          <TabsTrigger value="performance">Desempenho</TabsTrigger>
+          <TabsTrigger value="gerenciar-cursos">Gerenciar Cursos</TabsTrigger>
+          <TabsTrigger value="avaliacoes">Avaliações</TabsTrigger>
         </TabsList>
 
         {/* Visão Geral */}
         <TabsContent value="overview" className="space-y-6">
+          {/* Resumo em Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Award className="w-5 h-5 text-[#00008b]" />
+                  Top 5 Alunos - Ranking por Cursos
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <RankingCursosComponent />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-[#00008b]" />
+                  Cursos Mais Populares
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CursosPopularesComponent limit={3} showHeader={false} />
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Gráficos existentes */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Evolução Mensal */}
             <Card>
@@ -405,6 +423,16 @@ const UniversityDashboard: React.FC = () => {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+
+        {/* Aba Ranking Completo */}
+        <TabsContent value="ranking">
+          <RankingCursosComponent />
+        </TabsContent>
+
+        {/* Aba Cursos Populares Completo */}
+        <TabsContent value="cursos-populares">
+          <CursosPopularesComponent limit={10} />
         </TabsContent>
 
         {/* Desempenho por Área */}
@@ -612,6 +640,20 @@ const UniversityDashboard: React.FC = () => {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Gerenciar Cursos */}
+        <TabsContent value="gerenciar-cursos">
+          {universidadeId > 0 && (
+            <GerenciarCursos universidadeId={universidadeId} />
+          )}
+        </TabsContent>
+
+        {/* Avaliações de Portfólio */}
+        <TabsContent value="avaliacoes">
+          {universidadeId > 0 && (
+            <AvaliacaoPortfolio universidadeId={universidadeId} />
+          )}
         </TabsContent>
       </Tabs>
     </div>

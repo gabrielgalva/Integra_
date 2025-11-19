@@ -14,6 +14,7 @@ namespace IntegraAPI.DTOs
         public DateTime DataFim { get; set; }
         public string Status { get; set; } = string.Empty;
         public int PontuacaoRecompensa { get; set; }
+        public int? EmpresaId { get; set; }
     }
 
     public class CreateProjetoDTO
@@ -27,6 +28,7 @@ namespace IntegraAPI.DTOs
         public DateTime DataFim { get; set; }
         public int PontuacaoRecompensa { get; set; } = 50;
         public int? UniversidadeId { get; set; }
+        public int? EmpresaId { get; set; }
     }
 
     public class InscricaoProjetoDTO

@@ -125,6 +125,26 @@ namespace IntegraAPI.Controllers
             _context.Vagas.Add(vaga);
             await _context.SaveChangesAsync();
 
+            // Criar notificações para todos os alunos com a mesma especialização
+            var alunosInteressados = await _context.Alunos
+                .Where(a => a.Especializacao == vaga.Especializacao)
+                .ToListAsync();
+
+            foreach (var aluno in alunosInteressados)
+            {
+                var notificacao = new Notificacao
+                {
+                    UsuarioId = aluno.Id,
+                    Tipo = "NovaVaga",
+                    Titulo = "Nova Vaga Disponível",
+                    Mensagem = $"Nova vaga de {vaga.Titulo} ({vaga.Especializacao}) foi publicada por {empresa.Nome}",
+                    VagaId = vaga.Id
+                };
+                _context.Notificacoes.Add(notificacao);
+            }
+
+            await _context.SaveChangesAsync();
+
             return CreatedAtAction(nameof(GetVaga), new { id = vaga.Id }, new VagaDTO
             {
                 Id = vaga.Id,
@@ -146,6 +166,32 @@ namespace IntegraAPI.Controllers
             });
         }
 
+        // PUT: api/Vagas/5
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateVaga(int id, [FromBody] CreateVagaDTO updateDto)
+        {
+            var vaga = await _context.Vagas.FindAsync(id);
+            if (vaga == null)
+                return NotFound();
+
+            vaga.Titulo = updateDto.Titulo;
+            vaga.Descricao = updateDto.Descricao;
+            vaga.Especializacao = updateDto.Especializacao;
+            vaga.NivelExperiencia = updateDto.NivelExperiencia;
+            vaga.TipoContrato = updateDto.TipoContrato;
+            vaga.Modalidade = updateDto.Modalidade;
+            vaga.Localizacao = updateDto.Localizacao;
+            vaga.SalarioMin = updateDto.SalarioMin;
+            vaga.SalarioMax = updateDto.SalarioMax;
+            vaga.Requisitos = updateDto.Requisitos;
+            vaga.Beneficios = updateDto.Beneficios;
+            vaga.DataExpiracao = updateDto.DataExpiracao;
+
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
         // POST: api/Vagas/Candidatar
         [HttpPost("Candidatar")]
         public async Task<ActionResult> CandidatarVaga([FromBody] CandidaturaDTO candidaturaDto, [FromQuery] int alunoId)
@@ -154,7 +200,9 @@ namespace IntegraAPI.Controllers
             if (aluno == null)
                 return NotFound("Aluno não encontrado");
 
-            var vaga = await _context.Vagas.FindAsync(candidaturaDto.VagaId);
+            var vaga = await _context.Vagas
+                .Include(v => v.Empresa)
+                .FirstOrDefaultAsync(v => v.Id == candidaturaDto.VagaId);
             if (vaga == null)
                 return NotFound("Vaga não encontrada");
 
@@ -176,6 +224,38 @@ namespace IntegraAPI.Controllers
             };
 
             _context.Candidaturas.Add(candidatura);
+            
+            // SALVAR PRIMEIRO para gerar o ID da candidatura
+            await _context.SaveChangesAsync();
+
+            // AGORA criar as notificações com o ID correto
+            var notificacaoEmpresa = new Notificacao
+            {
+                UsuarioId = vaga.EmpresaId,
+                Tipo = "NovaCandidatura",
+                Titulo = "Nova Candidatura",
+                Mensagem = $"{aluno.Nome} se candidatou para a vaga de {vaga.Titulo}",
+                VagaId = vaga.Id,
+                CandidaturaId = candidatura.Id
+            };
+            _context.Notificacoes.Add(notificacaoEmpresa);
+
+            // Criar notificação para a universidade do aluno (se houver)
+            if (aluno.UniversidadeId.HasValue)
+            {
+                var notificacaoUniversidade = new Notificacao
+                {
+                    UsuarioId = aluno.UniversidadeId.Value,
+                    Tipo = "NovaCandidatura",
+                    Titulo = "Aluno se Candidatou",
+                    Mensagem = $"{aluno.Nome} se candidatou para a vaga de {vaga.Titulo} na empresa {vaga.Empresa.Nome}",
+                    VagaId = vaga.Id,
+                    CandidaturaId = candidatura.Id
+                };
+                _context.Notificacoes.Add(notificacaoUniversidade);
+            }
+
+            // Salvar as notificações
             await _context.SaveChangesAsync();
 
             return Ok(new { mensagem = "Candidatura enviada com sucesso", candidaturaId = candidatura.Id });
@@ -268,6 +348,16 @@ namespace IntegraAPI.Controllers
                 .ToListAsync();
 
             return Ok(candidatos);
+        }
+
+        // GET: api/Vagas/VerificarCandidatura
+        [HttpGet("VerificarCandidatura")]
+        public async Task<ActionResult<bool>> VerificarCandidatura([FromQuery] int vagaId, [FromQuery] int alunoId)
+        {
+            var candidatura = await _context.Candidaturas
+                .FirstOrDefaultAsync(c => c.VagaId == vagaId && c.AlunoId == alunoId);
+            
+            return Ok(candidatura != null);
         }
     }
 }

@@ -51,6 +51,8 @@ namespace IntegraAPI.DTOs
         public string? Especializacao { get; set; }
         public int Pontuacao { get; set; }
         public int Posicao { get; set; }
+        public int CursosInscritos { get; set; }
+        public int CursosCompletos { get; set; }
     }
 
     public class RankingDTO
